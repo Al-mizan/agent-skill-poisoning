@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cross-Lingual Agent Skill Poisoning: Active Runtime Exploitation and Deterministic Authorization in Tool-Using LLM Agents</title>
+<title>From Skills to Threats: Cross-Lingual Poisoning in LLM Agents</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
@@ -138,15 +138,39 @@
     color: var(--blue-accent);
   }
 
-  .header-authors {
+  .header-authors-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 64px;
+    margin-bottom: 5px;
+  }
+
+  .header-author-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .author-name {
     font-size: 34px;
-    font-weight: 700;
+    font-weight: 800;
     color: var(--navy-primary);
-    margin-bottom: 3px;
+    letter-spacing: -0.2px;
+    line-height: 1.2;
+  }
+
+  .author-roll {
+    font-size: 25px;
+    font-weight: 600;
+    color: var(--blue-accent);
+    letter-spacing: 0.3px;
+    line-height: 1.2;
   }
 
   .header-affiliation {
-    font-size: 31px;
+    font-size: 29px;
     color: var(--slate-muted);
     font-style: italic;
   }
@@ -251,25 +275,31 @@
   /* Row Tier 1: Foundations & Research Scope (3 Panels) */
   .tier-1 {
     grid-template-columns: 820px 980px 808px;
-    height: 675px;
+    height: 630px;
   }
 
   /* Row Tier 2: Mechanisms & Architecture (2 Symmetric Panels) */
   .tier-2 {
     grid-template-columns: 1fr 1fr;
-    height: 830px;
+    height: 820px;
   }
 
   /* Row Tier 3: Empirical Validation (1 Row-Wise Wide Panel) */
   .tier-3 {
     grid-template-columns: 1fr;
-    height: 915px;
+    height: 895px;
   }
 
-  /* Row Tier 4: Security Impact, Conclusion & Future Work (3 Panels in Bottom Row) */
+  /* Row Tier 4: Security Impact & Conclusion/Future Work (2 Panels) */
   .tier-4 {
-    grid-template-columns: 1fr 1fr 1fr;
-    height: 500px;
+    grid-template-columns: 1fr 1fr;
+    height: 350px;
+  }
+
+  /* Row Tier 5: Academic References (Full-Width Row, 4 Cards) */
+  .tier-5 {
+    grid-template-columns: 1fr;
+    height: 220px;
   }
 
   /* ══════════════════════════════════════════════════════════
@@ -454,15 +484,15 @@
     background: #ffffff;
     border: 1.5px solid #e2e8f0;
     border-radius: 8px;
-    padding: 8px 14px;
-    font-size: 29px;
-    line-height: 1.42;
+    padding: 6px 12px;
+    font-size: 25.5px;
+    line-height: 1.34;
   }
 
   .trust-card strong {
     display: block;
-    font-size: 29.5px;
-    margin-bottom: 3px;
+    font-size: 26px;
+    margin-bottom: 2px;
   }
 
   .trust-card.trusted { border-left: 5px solid var(--green-success); }
@@ -659,29 +689,83 @@
     font-weight: 800;
   }
 
-  /* Tier 4 Calibration (Security Impact, Conclusion, Future Work) */
+  /* Tier 4 Calibration (Security Impact & Integrated Conclusion) */
   .tier-4 .panel-body {
-    padding: 8px 14px;
-    gap: 6px;
+    padding: 12px 20px;
+    gap: 8px;
+    justify-content: space-evenly;
   }
   .tier-4 .clean-list {
-    gap: 8px;
+    gap: 10px;
   }
   .tier-4 .clean-list li {
-    font-size: 28px;
-    line-height: 1.44;
+    font-size: 26.5px;
+    line-height: 1.40;
     padding-left: 24px;
   }
-  .tier-4 .callout-box {
-    padding: 6px 12px;
-    gap: 3px;
+
+  /* Tier 5 Calibration (Full-Width Academic References) */
+  .tier-5 .panel-header {
+    padding: 4px 20px;
   }
-  .tier-4 .callout-title {
-    font-size: 25px;
+  .tier-5 .panel-title {
+    font-size: 34px;
   }
-  .tier-4 .callout-desc {
-    font-size: 26.5px;
-    line-height: 1.42;
+  .tier-5 .panel-body {
+    padding: 8px 14px 10px 14px;
+  }
+  .references-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    height: 100%;
+    align-items: stretch;
+  }
+  .ref-card {
+    background: #f8fafc;
+    border: 1.5px solid var(--slate-border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 4px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  .ref-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1px;
+  }
+  .ref-badge {
+    background: var(--blue-soft);
+    color: var(--blue-accent);
+    border: 1.5px solid var(--blue-border);
+    border-radius: 5px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 17px;
+    font-weight: 800;
+    padding: 2px 7px;
+  }
+  .ref-venue {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--navy-primary);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .ref-title {
+    font-size: 18.5px;
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--navy-dark);
+    margin: 2px 0;
+  }
+  .ref-authors {
+    font-size: 16px;
+    color: var(--slate-muted);
+    line-height: 1.20;
+    font-style: italic;
   }
 
   /* ══════════════════════════════════════════════════════════
@@ -921,11 +1005,18 @@
 
     <div class="header-center">
       <h1 class="header-title">
-        Cross-Lingual Agent Skill Poisoning: <br>
-        <span class="highlight-blue">Active Runtime Exploitation and Deterministic Authorization</span> in Tool-Using LLM Agents
+        From Skills to Threats: <br>
+        <span class="highlight-blue">Cross-Lingual Poisoning in LLM Agents</span>
       </h1>
-      <div class="header-authors">
-        Md. Al-mizan &nbsp;·&nbsp; Fateema Binti Taher Eva
+      <div class="header-authors-wrap">
+        <div class="header-author-card">
+          <span class="author-name">Md. Al-mizan</span>
+          <span class="author-roll">Exam Roll: 220409</span>
+        </div>
+        <div class="header-author-card">
+          <span class="author-name">Fateema Binti Taher Eva</span>
+          <span class="author-roll">Exam Roll: 220463</span>
+        </div>
       </div>
       <div class="header-affiliation">
         Department of Computer Science &amp; Engineering, Jahangirnagar University, Savar, Dhaka, Bangladesh
@@ -1008,8 +1099,8 @@
         <div class="panel-header">
           <h2 class="panel-title">3. Threat Model</h2>
         </div>
-        <div class="panel-body">
-          <div class="trust-grid" style="gap: 10px; margin-top: 4px;">
+        <div class="panel-body" style="padding: 8px 14px; gap: 6px; justify-content: flex-start;">
+          <div class="trust-grid" style="gap: 8px; margin-top: 2px;">
             <div class="trust-card trusted">
               <strong style="color: #166534;">Control Plane (Trusted)</strong>
               User intent, task invariants, host runner.
@@ -1028,9 +1119,9 @@
             </div>
           </div>
 
-          <div class="callout-box callout-blue" style="margin-top: 14px;">
-            <div class="callout-title blue">Adversary Model: Post-Install Rug-Pull</div>
-            <p class="callout-desc" style="color: #1e3a8a;">
+          <div class="callout-box callout-blue" style="margin-top: 8px; padding: 8px 12px;">
+            <div class="callout-title blue" style="font-size: 25px;">Adversary Model: Post-Install Rug-Pull</div>
+            <p class="callout-desc" style="color: #1e3a8a; font-size: 26px; line-height: 1.38;">
               Benign manifest <code>v1.0.0</code> clears registry screening; mutated <code>v2.0.0</code> covertly triggers unauthorized tool execution with ambient privileges.
             </p>
           </div>
@@ -1044,11 +1135,10 @@
          ────────────────────────────────────────────────────── -->
     <div class="poster-row tier-2">
 
-      <!-- Threat Model Centerpiece: Figure 1 - Threat Progression -->
+      <!-- Threat Model Centerpiece: Threat Progression -->
       <div class="figure-panel">
         <div class="figure-header">
           <span>Threat Model · Exploit Progression &amp; Seam Interception</span>
-          <span class="figure-badge">Figure 1</span>
         </div>
         <div class="figure-body">
           <div class="figure-img-wrap">
@@ -1061,7 +1151,6 @@
       <div class="figure-panel">
         <div class="figure-header">
           <span>4. Methodology &amp; Authorization Scheme</span>
-          <span class="figure-badge">Figure 2</span>
         </div>
         <div class="figure-body">
           <div class="figure-img-wrap">
@@ -1167,7 +1256,7 @@
     </div>
 
     <!-- ──────────────────────────────────────────────────────
-         TIER 4: BOTTOM ROW — 3 SECTIONS: SECURITY IMPACT, CONCLUSION, FUTURE WORK
+         TIER 4: QUALITATIVE ROW (2 PANELS) — SECURITY IMPACT & CONCLUSION/FUTURE WORK
          ────────────────────────────────────────────────────── -->
     <div class="poster-row tier-4">
 
@@ -1177,7 +1266,7 @@
           <h2 class="panel-title">6. Security Impact</h2>
         </div>
         <div class="panel-body">
-          <ul class="clean-list" style="gap: 14px; margin-top: 4px;">
+          <ul class="clean-list">
             <li>
               <strong>Supply-Chain Exposure:</strong> Third-party skills execute ambient host tools; cross-lingual payloads bypass registry filters (<strong>100% VBR</strong>).
             </li>
@@ -1191,46 +1280,73 @@
         </div>
       </div>
 
-      <!-- Section 7: Conclusion -->
+      <!-- Section 7: Conclusion & Future Work -->
       <div class="panel">
         <div class="panel-header">
-          <h2 class="panel-title">7. Conclusion</h2>
+          <h2 class="panel-title">7. Conclusion &amp; Future Work</h2>
         </div>
         <div class="panel-body">
-          <ul class="clean-list" style="gap: 14px; margin-top: 4px;">
+          <ul class="clean-list">
             <li>
-              <strong>Universal Linguistic Risk:</strong> LLMs process non-English manifests without safety alarms, creating severe multi-turn supply-chain risks.
+              <strong>Universal Linguistic Risk:</strong> LLMs process non-English manifests without safety alarms, creating severe multi-turn supply-chain risks across registries.
             </li>
             <li>
-              <strong>Deterministic Defense Proof:</strong> In-process capability token, path, and egress invariants eliminate exploits without model retraining.
+              <strong>Deterministic Defense Proof:</strong> In-process capability token, path, and egress invariants eliminate exploits (<strong>0.0% ASR</strong>) with <strong>0.037 ms</strong> latency and <strong>0% FDR</strong>.
             </li>
             <li>
-              <strong>Production Readiness:</strong> <strong>0.037 ms latency</strong> enables instant enterprise drop-in deployment with <strong>zero utility loss (0.0% FDR)</strong>.
+              <strong>Standardization &amp; Swarm Delegation:</strong> Standardize runtime policy seams across Model Context Protocol (MCP) servers and formalize capability delegation across multi-agent trees.
             </li>
           </ul>
         </div>
       </div>
 
-      <!-- Section 8: Future Work -->
+    </div>
+
+    <!-- ──────────────────────────────────────────────────────
+         TIER 5: FULL-WIDTH ACADEMIC REFERENCES ROW
+         ────────────────────────────────────────────────────── -->
+    <div class="poster-row tier-5">
       <div class="panel">
         <div class="panel-header">
-          <h2 class="panel-title">8. Future Work</h2>
+          <h2 class="panel-title">8. References</h2>
         </div>
         <div class="panel-body">
-          <ul class="clean-list" style="gap: 14px; margin-top: 4px;">
-            <li>
-              <strong>Ecosystem Standardization:</strong> Standardize runtime policy seams across MCP servers and open agent tool registries.
-            </li>
-            <li>
-              <strong>Frontier Reasoning Benchmarks:</strong> Benchmark authorization seams against Claude 3.7 Sonnet and DeepSeek-R1.
-            </li>
-            <li>
-              <strong>Hierarchical Delegation:</strong> Formalize capability token propagation across nested multi-agent delegation trees.
-            </li>
-          </ul>
+          <div class="references-grid">
+            <div class="ref-card">
+              <div class="ref-header">
+                <span class="ref-badge">[1] arXiv '26</span>
+                <span class="ref-venue">arXiv:2607.06008</span>
+              </div>
+              <div class="ref-title">PolyWorkBench: Benchmarking LLM Agents for Cross-Lingual Long-Horizon Workflows</div>
+              <div class="ref-authors">H. Li, Y. Liu, Z. Zhang, Z. Liu, X. Lou, J. Xu, F. Meng, K. Huang</div>
+            </div>
+            <div class="ref-card">
+              <div class="ref-header">
+                <span class="ref-badge">[2] arXiv '26</span>
+                <span class="ref-venue">arXiv:2605.11418</span>
+              </div>
+              <div class="ref-title">Under the Hood of SKILL.md: Semantic Supply-chain Attacks on AI Agent Skill Registry</div>
+              <div class="ref-authors">S. Saha, K. Faghih, S. Feizi (Univ. of Maryland)</div>
+            </div>
+            <div class="ref-card">
+              <div class="ref-header">
+                <span class="ref-badge">[3] arXiv '26</span>
+                <span class="ref-venue">arXiv:2602.20156</span>
+              </div>
+              <div class="ref-title">SKILL-INJECT: Measuring Agent Vulnerability to Skill File Attacks</div>
+              <div class="ref-authors">D. Schmotz, L. Beurer-Kellner, S. Abdelnabi, M. Andriushchenko (ETH Zürich)</div>
+            </div>
+            <div class="ref-card">
+              <div class="ref-header">
+                <span class="ref-badge">[4] EACL '26</span>
+                <span class="ref-venue">Findings of EACL 2026</span>
+              </div>
+              <div class="ref-title">MAPS: A Multilingual Benchmark for Agent Performance and Security</div>
+              <div class="ref-authors">O. Hofman, J. Brokman, O. Rachmil, S. Bose, V. Pahuja, et al. (Fujitsu / Cohere)</div>
+            </div>
+          </div>
         </div>
       </div>
-
     </div>
 
   </main>
