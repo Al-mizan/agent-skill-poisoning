@@ -1,6 +1,8 @@
-# Oral Presentation Script: Cross-Lingual Agent Skill Poisoning
+# Oral Presentation Script: From Skills to Threats:
+Cross-Lingual Poisoning in LLM Agents
 
-**Project Title:** Cross-Lingual Agent Skill Poisoning: Active Runtime Exploitation and Deterministic Authorization in Tool-Using LLM Agents  
+**Project Title:** From Skills to Threats:
+Cross-Lingual Poisoning in LLM Agents
 **Short Title:** From Skills to Threats: Cross-Lingual Poisoning in LLM Agents  
 **Authors:** Md. Al-mizan & Fateema Binti Taher Eva  
 **Affiliation:** Department of Computer Science & Engineering, Jahangirnagar University, Savar, Dhaka, Bangladesh  
@@ -34,7 +36,7 @@ Point with your open palm toward the Header and the blue Takeaway Strip.]
 
 "Honorable faculty members, external examiners, and colleagues—good morning.
 
-Today, my co-researcher Fateema and I are presenting our research: **'Cross-Lingual Agent Skill Poisoning: Active Runtime Exploitation and Deterministic Authorization in Tool-Using LLM Agents.'**
+Today, my co-researcher Fateema and I are presenting our research: **'From Skills to Threats: Cross-Lingual Poisoning in LLM Agents'**
 
 As Large Language Models evolve from passive text generators into autonomous agents—running with system tools, file-system access, and shell execution—they increasingly download third-party capability packages known as **Agent Skills** or **MCP tools**.
 
