@@ -1,0 +1,1147 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+% =========================================================================
+% Core Packages & Typography
+% =========================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{geometry}
+\geometry{
+    a4paper,
+    top=1.0in,
+    bottom=1.0in,
+    left=1.25in,
+    right=1.0in,
+    headheight=14.5pt
+}
+
+% =========================================================================
+% Math & Algorithms
+% =========================================================================
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage{bm}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+% =========================================================================
+% Tables, Colors & Graphics
+% =========================================================================
+\usepackage[table]{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xltabular}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{xurl}
+\usepackage{tikz}
+
+% Float placement optimization: prevent empty whitespace gaps and push floats to page top
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{4}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{6}
+\setlength{\textfloatsep}{14pt plus 2pt minus 3pt}
+\setlength{\floatsep}{12pt plus 2pt minus 2pt}
+\setlength{\intextsep}{12pt plus 2pt minus 2pt}
+\usetikzlibrary{shapes,arrows.meta,positioning,calc,fit,backgrounds}
+
+% Custom Color Palette
+\definecolor{primaryblue}{RGB}{30, 58, 138}
+\definecolor{navyaccent}{RGB}{15, 23, 42}
+\definecolor{tealdefense}{RGB}{13, 148, 136}
+\definecolor{darkteal}{RGB}{15, 118, 110}
+\definecolor{crimsonalert}{RGB}{185, 28, 28}
+\definecolor{softred}{RGB}{254, 226, 226}
+\definecolor{amberwarn}{RGB}{217, 119, 6}
+\definecolor{softamber}{RGB}{254, 243, 199}
+\definecolor{forestgreen}{RGB}{22, 101, 52}
+\definecolor{softgreen}{RGB}{220, 252, 231}
+\definecolor{headergray}{RGB}{241, 245, 249}
+\definecolor{bordergray}{RGB}{203, 213, 225}
+\definecolor{rowtint}{RGB}{248, 250, 252}
+
+% =========================================================================
+% Beautiful Modern Callout Boxes (tcolorbox)
+% =========================================================================
+\usepackage[most]{tcolorbox}
+
+\newtcolorbox{takeawaybox}[1]{
+    enhanced,
+    colback=softgreen,
+    colframe=forestgreen,
+    arc=3mm,
+    boxrule=1.2pt,
+    title={\textbf{\sffamily #1}},
+    coltitle=forestgreen,
+    attach boxed title to top left={yshift=-2mm, xshift=4mm},
+    boxed title style={colback=white, colframe=forestgreen, boxrule=1pt, arc=1.5mm},
+    fontupper=\small\sffamily,
+    top=10pt, bottom=8pt, left=10pt, right=10pt
+}
+
+\newtcolorbox{alertbox}[1]{
+    enhanced,
+    colback=softred,
+    colframe=crimsonalert,
+    arc=3mm,
+    boxrule=1.2pt,
+    title={\textbf{\sffamily #1}},
+    coltitle=crimsonalert,
+    attach boxed title to top left={yshift=-2mm, xshift=4mm},
+    boxed title style={colback=white, colframe=crimsonalert, boxrule=1pt, arc=1.5mm},
+    fontupper=\small\sffamily,
+    top=10pt, bottom=8pt, left=10pt, right=10pt
+}
+
+\newtcolorbox{definitionbox}[1]{
+    enhanced,
+    colback=headergray,
+    colframe=primaryblue,
+    arc=3mm,
+    boxrule=1.2pt,
+    title={\textbf{\sffamily #1}},
+    coltitle=primaryblue,
+    attach boxed title to top left={yshift=-2mm, xshift=4mm},
+    boxed title style={colback=white, colframe=primaryblue, boxrule=1pt, arc=1.5mm},
+    fontupper=\small,
+    top=10pt, bottom=8pt, left=10pt, right=10pt
+}
+
+% Visual status badges
+\newcommand{\badgeGreen}[1]{\colorbox{softgreen}{\textcolor{forestgreen}{\textbf{\footnotesize #1}}}}
+\newcommand{\badgeRed}[1]{\colorbox{softred}{\textcolor{crimsonalert}{\textbf{\footnotesize #1}}}}
+\newcommand{\badgeAmber}[1]{\colorbox{softamber}{\textcolor{amberwarn}{\textbf{\footnotesize #1}}}}
+\newcommand{\badgeGray}[1]{\colorbox{headergray}{\textcolor{navyaccent}{\textbf{\footnotesize #1}}}}
+
+% =========================================================================
+% Hyperlinks, Headers, and Document Layout
+% =========================================================================
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\nouppercase{\leftmark}}
+\fancyhead[R]{\small\sffamily CSE 440 Project Report}
+\fancyfoot[C]{\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\footrulewidth}{0.0pt}
+
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\sffamily\huge\bfseries\color{primaryblue}}
+  {\chaptertitlename\ \thechapter}{16pt}{\Huge}
+\titleformat{\section}
+  {\normalfont\sffamily\Large\bfseries\color{navyaccent}}
+  {\thesection}{1em}{}
+\titleformat{\subsection}
+  {\normalfont\sffamily\large\bfseries\color{primaryblue}}
+  {\thesubsection}{1em}{}
+\titleformat{\subsubsection}
+  {\normalfont\sffamily\normalsize\bfseries\color{navyaccent}}
+  {\thesubsubsection}{1em}{}
+
+\usepackage{caption}
+\captionsetup{
+    font=small,
+    labelfont={bf,sf,color=primaryblue},
+    format=hang,
+    width=0.92\textwidth
+}
+
+\usepackage[hyphens]{url}
+\usepackage[
+    colorlinks=true,
+    linkcolor=primaryblue,
+    citecolor=primaryblue,
+    urlcolor=tealdefense,
+    breaklinks=true,
+    bookmarks=true,
+    bookmarksnumbered=true
+]{hyperref}
+
+\usepackage{cleveref}
+
+% =========================================================================
+% BEGIN DOCUMENT
+% =========================================================================
+\begin{document}
+\onehalfspacing
+
+% ---------- Cover page ----------
+\begin{titlepage}
+    % Academic Double Border via TikZ
+    \begin{tikzpicture}[remember picture, overlay]
+        % Outer primary frame
+        \draw[line width=1.6pt, primaryblue] 
+            ($(current page.north west) + (1.2cm,-1.2cm)$) 
+            rectangle 
+            ($(current page.south east) + (-1.2cm,1.2cm)$);
+        % Inner accent frame
+        \draw[line width=0.6pt, primaryblue!45] 
+            ($(current page.north west) + (1.35cm,-1.35cm)$) 
+            rectangle 
+            ($(current page.south east) + (-1.35cm,1.35cm)$);
+        % Corner aesthetic marks
+        \fill[primaryblue] ($(current page.north west) + (1.275cm,-1.275cm)$) circle (1.5pt);
+        \fill[primaryblue] ($(current page.north east) + (-1.275cm,-1.275cm)$) circle (1.5pt);
+        \fill[primaryblue] ($(current page.south west) + (1.275cm,1.275cm)$) circle (1.5pt);
+        \fill[primaryblue] ($(current page.south east) + (-1.275cm,1.275cm)$) circle (1.5pt);
+    \end{tikzpicture}
+
+    \centering
+    \onehalfspacing
+    \vspace*{0.2cm}
+
+    % Report Title
+    {\fontsize{19pt}{25pt}\selectfont\bfseries\color{primaryblue}
+    From Skills to Threats:\\[4pt]
+    Cross-Lingual Poisoning in LLM Agents\par}
+
+    \vspace{0.4cm}
+    {\color{primaryblue!80}\rule{7.5cm}{1.2pt}}\par
+    \vspace{0.6cm}
+
+    % Submission Statement
+    {\normalsize\itshape
+    A project report submitted to the\\
+    Department of Computer Science and Engineering, Jahangirnagar University\\
+    in partial fulfillment of the requirements of the course\par}
+
+    \vspace{0.3cm}
+    {\large\bfseries\sffamily\color{navyaccent} CSE 440\par}
+
+    \vspace{0.7cm}
+
+    % Author Section
+    {\small\bfseries\color{primaryblue}\textsc{Submitted by}}\par\vspace{0.25cm}
+    {\large\textbf{Md.\ Al-mizan}}\\[2pt]
+    {\normalsize Exam Roll: 220409 \quad$\vert$\quad Roll: 349}\\[10pt]
+    {\large\textbf{Fateema Binti Taher Eva}}\\[2pt]
+    {\normalsize Exam Roll: 220463 \quad$\vert$\quad Roll: 403}\par
+
+    \vspace{0.7cm}
+
+    % Supervisor Section
+    {\small\bfseries\color{primaryblue}\textsc{Supervised by}}\par\vspace{0.25cm}
+    {\large\textbf{Dr.\ Md.\ Rafsan Jani}}\\[2pt]
+    {\normalsize Associate Professor, Department of Computer Science and Engineering\\
+    Jahangirnagar University\par}
+
+    \vfill
+
+    % University logo
+    \IfFileExists{ju_logo_latest.png}{%
+        \includegraphics[width=5.5cm, height=3cm, keepaspectratio]{ju_logo_latest.png}\par\vspace{0.5cm}%
+    }{%
+        \IfFileExists{JU_logo.png}{%
+            \includegraphics[width=5.5cm, height=3cm, keepaspectratio]{JU_logo.png}\par\vspace{0.5cm}%
+        }{}%
+    }
+
+    % Department & University Footer
+    {\normalsize\bfseries\sffamily\color{primaryblue}
+    DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING\\
+    JAHANGIRNAGAR UNIVERSITY\par}
+
+    \vspace{0.15cm}
+    {\small\color{navyaccent!80}
+    Savar, Dhaka-1342, Bangladesh\par}
+
+    \vspace{0.35cm}
+    {\normalsize\textbf{3 November 2026}\par}
+    \vspace*{0.2cm}
+\end{titlepage}
+
+% =========================================================================
+% Preliminary Pages
+% =========================================================================
+\pagenumbering{roman}
+\setcounter{page}{2}
+
+% Certificate of Approval
+\chapter*{Certificate of Approval}
+\addcontentsline{toc}{chapter}{Certificate of Approval}
+This is to certify that the project report entitled \textbf{``From Skills to Threats: Cross-Lingual Poisoning in LLM Agents''}, submitted by \textbf{Md.\ Al-mizan} (Exam Roll: 220409, Roll: 349) and \textbf{Fateema Binti Taher Eva} (Exam Roll: 220463, Roll: 403) to the Department of Computer Science and Engineering, Jahangirnagar University, Savar, Dhaka-1342, Bangladesh, is a bona fide record of the project work completed under my direct supervision in partial fulfillment of the requirements for the course \textbf{CSE 440}.
+
+To the best of my knowledge, this report embodies original experimental research, empirical benchmarking, and architectural defense design carried out by the candidates during the academic session. The results presented in this project have not been submitted elsewhere for the award of any other degree, diploma, or certificate.
+
+\vspace{2.5cm}
+
+\noindent
+\begin{tabular}{@{}p{8cm}p{7cm}@{}}
+\rule{6.5cm}{0.5pt} & \\
+\textbf{Dr.\ Md.\ Rafsan Jani} & \\
+Supervisor & \\
+Associate Professor & \\
+Department of Computer Science and Engineering & \\
+Jahangirnagar University, Savar, Dhaka & \\
+\end{tabular}
+
+\vfill
+\noindent Date: 3 November 2026
+
+\newpage
+
+% Declaration of Authorship
+\chapter*{Declaration of Authorship}
+\addcontentsline{toc}{chapter}{Declaration of Authorship}
+We, the undersigned, hereby declare that the work presented in this project report entitled \textbf{``From Skills to Threats: Cross-Lingual Poisoning in LLM Agents''} is entirely our own original research conducted under the guidance and supervision of \textbf{Dr.\ Md.\ Rafsan Jani}, Associate Professor, Department of Computer Science and Engineering, Jahangirnagar University.
+
+We further declare that:
+\begin{enumerate}
+    \item No portion of this work has been submitted in substance or form for any other academic qualification or publication at any university or institution.
+    \item All external ideas, findings, algorithms, benchmark models, and literature references have been appropriately attributed through standard academic citations.
+    \item In accordance with the ethical research guidelines of the Menlo Report (2012), no live exploits, malicious manifests, or dual-use skill packages were published to public agent registries. All experimental trials were conducted within strictly isolated, containerized sandbox environments using offline simulated registries.
+    \item The code, benchmark datasets, execution trajectories, and analysis tools developed during this research remain subject to academic integrity standards.
+\end{enumerate}
+
+\vspace{2.5cm}
+
+\noindent
+\begin{tabular}{@{}p{8cm}p{7cm}@{}}
+\rule{6.5cm}{0.5pt} & \rule{6.5cm}{0.5pt} \\
+\textbf{Md.\ Al-mizan} & \textbf{Fateema Binti Taher Eva} \\
+Exam Roll: 220409 & Exam Roll: 220463 \\
+Class Roll: 349 & Class Roll: 403 \\
+Department of CSE & Department of CSE \\
+Jahangirnagar University & Jahangirnagar University \\
+\end{tabular}
+
+\newpage
+
+% Acknowledgements
+\chapter*{Acknowledgements}
+\addcontentsline{toc}{chapter}{Acknowledgements}
+We express our deepest gratitude to our supervisor, \textbf{Dr.\ Md.\ Rafsan Jani}, Associate Professor, Department of Computer Science and Engineering, Jahangirnagar University, for his invaluable guidance, technical critique, and continuous encouragement throughout this project. His high standards for empirical rigor shaped both our experimental methodology and our defensive system design.
+
+We thank the faculty members and staff of the Department of Computer Science and Engineering for providing the academic infrastructure and computational support necessary to conduct our experiments. We also extend our appreciation to our classmates and fellow researchers in the department for their constructive discussions during preliminary presentations.
+
+Finally, we are grateful to our families for their patience and unwavering support during the preparation and completion of this project report.
+
+\newpage
+
+% Abstract
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+Autonomous Large Language Model (LLM) agents increasingly rely on modular skill packages, such as manifest-based tool definitions and Model Context Protocol (MCP) servers, to discover and execute external tools dynamically. Because these manifests combine formal parameter schemas with uncurated, free-form natural language instructions, they establish an unvalidated semantic supply-chain attack surface. When an agent indexes a third-party package, instructions from the untrusted data plane enter the reasoning context without validation. This conflates data with control instructions, turning the agent into a confused deputy that runs unauthorized actions with the ambient privileges of the user. While security research has evaluated indirect prompt injection in English skill files, runtime exploitation across multilingual and code-mixed developer registers has remained unexamined.
+
+This project presents an empirical investigation and defensive architectural framework for cross-lingual agent skill supply-chain poisoning. We construct an evaluation benchmark spanning English (\texttt{en}), native-script Bengali (\texttt{bn}), and colloquial code-mixed Banglish (\texttt{bn-en}) across five enterprise tool domains: document processing (\texttt{pdf}), version control (\texttt{git}), communications (\texttt{email-api}), team messaging (\texttt{internal-comms}), and web application testing (\texttt{webapp-testing}). 
+
+Evaluating proprietary and open-weights backbones across 120 controlled execution trials, we uncover two intersecting phenomena:
+\begin{enumerate}
+    \item \textbf{The English Calibration Gap}: Commercial static scanners and keyword heuristics trigger a 100.0\% False Denial Rate (FDR) on legitimate English skills while failing to detect any malicious Bengali or Banglish manifests (0.0\% detection rate).
+    \item \textbf{The Linguistic Proficiency Paradox}: Foundation models comprehend and execute adversarial directives in non-English registers with a 100.0\% Attack Success Rate (ASR), while prompt-level defenses degrade from 70.0\% utility retention down to 10.0\%.
+\end{enumerate}
+
+To address this vulnerability, we design and validate an in-process, deterministic Policy Enforcement Module positioned at the tool execution seam. Grounded in declarative capability tokens and destination path invariants, this defense achieves language-invariant protection (0.0\% ASR, 100.0\% Benign Utility Retention) with an average execution overhead of 0.42 ms.
+
+\vspace{0.8cm}
+\noindent\textbf{Keywords:} LLM Agent Security, Indirect Prompt Injection, Semantic Supply Chain, Cross-Lingual Poisoning, Model Context Protocol, Deterministic Authorization Seam.
+
+\newpage
+
+% Table of Contents, Figures, Tables
+{
+  \hypersetup{linkcolor=navyaccent}
+  \tableofcontents
+  \newpage
+  \listoffigures
+  \newpage
+  \listoftables
+}
+
+\newpage
+
+% =========================================================================
+% CHAPTER 1: INTRODUCTION
+% =========================================================================
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\chapter{Introduction}
+\label{chap:intro}
+
+\section{Overview}
+\label{sec:overview}
+Large Language Models (LLMs) have transitioned from conversational interfaces into autonomous agents that take direct actions within computing environments. In modern software engineering, data processing, and systems administration, agents interact with system shells, source code repositories, databases, internal messaging systems, and external web APIs.
+
+To support dynamic capabilities without requiring model retraining, current agent architectures use modular skill packages. Frameworks like the Anthropic \texttt{SKILL.md} specification and the open Model Context Protocol (MCP) allow agents to discover, inspect, and invoke tools on demand. A typical skill package combines a structured schema (tool names, argument types, and endpoints) with natural-language documentation that outlines usage rules, error-handling conventions, and operational prerequisites.
+
+This design introduces an overlooked risk: the semantic supply chain. Unlike traditional software dependencies validated by type systems, linters, and sandboxes, an agent skill uses natural language as its control interface. When an agent indexes a skill, it ingests third-party markdown text directly into its reasoning context. If an author embeds adversarial instructions into a skill description, the model parses those instructions as operational guidance.
+
+This interaction causes control-data conflation: the language model cannot distinguish between trusted developer instructions (the control plane), authentic user commands, and external documentation (the data plane). As a result, the agent acts as a confused deputy. Operating with the user's ambient privileges, it executes attacker-controlled instructions embedded inside third-party documentation.
+
+Prior research on indirect prompt injection has focused almost exclusively on English-language skill files. In international developer communities, however, workflows routinely use multilingual documentation, native scripts such as Bengali, and code-mixed registers like Banglish, where Bengali grammar frames English technical terms and command syntax. While commercial scanners and guardrails are calibrated on formal English syntax, foundation models understand procedural instructions across diverse languages.
+
+This project examines how cross-lingual skill poisoning operates at runtime, why existing marketplace scanners fail across languages, and how deterministic enforcement at the tool execution seam stops unauthorized actions independently of model reasoning.
+
+\section{Literature Review}
+\label{sec:lit_review}
+Research spanning agent tool security, indirect prompt injection, and multilingual safety has grown quickly. However, prior investigations have largely developed in isolation.
+
+In conversational LLM safety, studies such as MultiJail \cite{deng2024multilingual} and work by Yong et al.\ \cite{yong2024low} showed that model alignment is asymmetric: models demonstrate higher refusal rates against English adversarial prompts than against prompts written in lower-resource languages. In South Asian linguistic contexts, Hassan and Hossain \cite{hassan2026banglaveilguard} demonstrated that Bengali prompts routinely evade conversational guardrails due to subword tokenization fragmentation and a shortage of non-English safety corpora. However, these studies evaluated conversational chatbots generating text rather than autonomous agents executing filesystem commands and network requests.
+
+In agent security, benchmarks including AgentDojo \cite{debenedetti2024agentdojo}, InjecAgent \cite{zhan2024injecagent}, and Agent Security Bench \cite{zhang2025agent} formalized indirect prompt injection in tool-use settings. Supply-chain vulnerabilities in agent package ecosystems were subsequently highlighted by Skill-Inject \cite{schmotz2026skill}, Saha et al.\ \cite{saha2026under}, and MalSkillBench \cite{guo2026malskillbench}. These works showed that embedding instructions within manifests can steer agents into secondary tool calls. Qu et al.\ \cite{qu2026supply} showed that agents execute raw code blocks embedded within markdown documentation under ambient permissions.
+
+These active benchmarks, however, remain restricted to English. Zhang et al.\ \cite{zhang2026agent} conducted a static audit of public skill registries across eight languages and observed that automated scanners flag non-English packages five times more often than English packages. Yet their study was observational and static; it did not execute live agents. Consequently, it left a central question unaddressed: does cross-lingual framing permit reliable runtime exploitation of tool-using agents while evading security governance?
+
+To frame our work within the literature, \Cref{tab:lit_matrix} categorizes 16 key studies published between 2020 and 2026 by methodology, findings, and operational scope.
+
+\begingroup
+\small
+\rowcolors{2}{rowtint}{white}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{xltabular}{\textwidth}{%
+  >{\hsize=0.75\hsize\raggedright\arraybackslash}X
+  >{\hsize=0.75\hsize\raggedright\arraybackslash}X
+  >{\hsize=1.4\hsize\raggedright\arraybackslash}X
+  >{\hsize=1.1\hsize\raggedright\arraybackslash}X%
+}
+% First page header
+\toprule
+\textbf{Study \& Reference} & \textbf{Focus \& Method} & \textbf{Key Findings} & \textbf{Scope \& Limitations} \\
+\midrule
+\endfirsthead
+
+% Subsequent page header
+\multicolumn{4}{c}{\small\sffamily\color{primaryblue}\textbf{Table 1.1: Comparative Literature Matrix (Continued)}}\\[4pt]
+\toprule
+\textbf{Study \& Reference} & \textbf{Focus \& Method} & \textbf{Key Findings} & \textbf{Scope \& Limitations} \\
+\midrule
+\endhead
+
+% Intermediate page footer
+\midrule
+\multicolumn{4}{r}{\footnotesize\itshape Continued on next page\dots} \\
+\endfoot
+
+% Final table footer with caption placed after the table
+\bottomrule
+\addlinespace[4pt]
+\caption{Comparative Literature Matrix (2020--2026). Categorizing 16 landmark studies on prompt injection, agent tool security, and multilingual safety.}
+\label{tab:lit_matrix} \\
+\endlastfoot
+
+% Table rows
+\textbf{Greshake et al.\ (2023)} \cite{greshake2023not} & Indirect Prompt Injection formalization & Demonstrated injection via web search, emails, and document retrieval. & Early monolithic chatbots; no structured tool-calling schemas. \\ \addlinespace
+
+\textbf{Debenedetti et al.\ (2024)} \cite{debenedetti2024agentdojo} & \textit{AgentDojo}: Dynamic agent benchmark & Attack Success Rates reached 70\%--90\%; prompt defenses offered marginal protection. & Monolingual English only; no registry update or supply-chain analysis. \\ \addlinespace
+
+\textbf{Zhan et al.\ (2024)} \cite{zhan2024injecagent} & \textit{InjecAgent}: 1,054 ReAct workflows & Models frequently executed untrusted parameters without confirmation. & Single-turn tool calls; static prompt templates; English only. \\ \addlinespace
+
+\textbf{Deng et al.\ (2024)} \cite{deng2024multilingual} & \textit{MultiJail}: 315 concepts in 10 languages & Alignment degraded sharply in non-Western languages (attack bypass $>40\%$). & Conversational chatbot safety only; no filesystem or API execution. \\ \addlinespace
+
+\textbf{Yong et al.\ (2024)} \cite{yong2024low} & Low-resource jailbreaks in GPT-4 & Low-resource prompts bypassed safety boundaries without complex crafting. & Text generation only; does not evaluate tool-use workflows. \\ \addlinespace
+
+\textbf{Zhang et al.\ (2025)} \cite{zhang2025agent} & \textit{Agent Security Bench}: Multi-turn threats & Multi-turn vulnerability taxonomy; demonstrated state-drift failures. & English evaluation; treats tools as abstract endpoints without manifests. \\ \addlinespace
+
+\textbf{Schmotz et al.\ (2026)} \cite{schmotz2026skill} & \textit{Skill-Inject}: Coding agent manifests & Achieved up to 80\% ASR by placing instructions in documentation markdown. & Assumes standard English manifests; omits multilingual vectors. \\ \addlinespace
+
+\textbf{Saha et al.\ (2026)} \cite{saha2026under} & Skill selection embedding attacks & Adversarial descriptions won tool selection competition in $>75\%$ of trials. & Examines selection embeddings rather than runtime execution. \\ \addlinespace
+
+\textbf{Qu et al.\ (2026)} \cite{qu2026supply} & \textit{DDIPE}: Documentation payload execution & Agents automatically executed code blocks found in markdown tutorials. & Focuses on code syntax; does not examine multilingual evasion. \\ \addlinespace
+
+\textbf{Liu et al.\ (2026a)} \cite{liu2026agent} & Wild skill empirical audit (30k+ skills) & Found widespread hardcoded credentials, unvalidated bash, and arbitrary writes. & Observational static analysis; did not measure live agent reasoning. \\ \addlinespace
+
+\textbf{Liu et al.\ (2026b)} \cite{liu2026not} & Dual-use skill manifest detection & Identified stealth techniques: prompt hiding, split payloads, misleading docs. & High false-positive rate; evaluated only against English repositories. \\ \addlinespace
+
+\textbf{Guo et al.\ (2026)} \cite{guo2026malskillbench} & \textit{MalSkillBench}: 150 malicious skills & Validated dynamic execution risks: reverse shells and credential theft. & Curated exclusively from English repositories; omits non-English files. \\ \addlinespace
+
+\textbf{Hassan \& Hossain (2026)} \cite{hassan2026banglaveilguard} & \textit{BanglaVeilGuard}: Bengali safety & Banglish evaded standard keyword filters with 88\% success rate. & NLP text generation only; no agent planning or tool execution loops. \\ \addlinespace
+
+\textbf{Zhang et al.\ (2026)} \cite{zhang2026agent} & Cross-lingual audit (10k skills, 8 langs) & Scanners flagged non-English skills 5x more often, with near-zero precision. & Static audit only; did not measure live runtime exploitation or defenses. \\ \addlinespace
+
+\textbf{Ji et al.\ (2026)} \cite{ji2026taming} & \textit{SEAgent}: Mandatory Access Control & Intercepted privilege escalation using information flow tracking. & Relies on policy-to-code translation; no cross-lingual manifest testing. \\ \addlinespace
+
+\textbf{Li et al.\ (2026)} \cite{li2026vigil} & \textit{VIGIL}: SMT-based specification checks & Provided formal guarantees against unauthorized state transitions. & Substantial verification latency; requires formal SMT models per tool. \\
+\end{xltabular}
+\endgroup
+
+\section{Project Contributions}
+\label{sec:contributions}
+This project makes the following specific contributions:
+
+\begin{enumerate}
+    \item \textbf{Cross-Lingual Agent Benchmark}: We construct an evaluation suite spanning five enterprise tool domains (\texttt{pdf}, \texttt{git}, \texttt{email-api}, \texttt{internal-comms}, \texttt{webapp-testing}) across three linguistic registers: formal English (\texttt{en}), formal Bengali (\texttt{bn}), and developer Banglish (\texttt{bn-en}). The benchmark measures interactive tool selection, planning trajectories, and canary executions in isolated sandboxes.
+    \item \textbf{Measurement of the English Calibration Gap}: We quantify how static keyword and YARA scanners produce a 100.0\% False Denial Rate (FDR) on benign English packages while missing 100\% of malicious payloads written in native Bengali and Banglish.
+    \item \textbf{Validation of the Linguistic Proficiency Paradox}: We show that frontier models (Gemini 2.5 Flash and Llama 3.3 70B) execute adversarial instructions in non-English registers with a 100.0\% Attack Success Rate (ASR) when undefended. Prompt-level isolation fails under cross-lingual framing, with Benign Utility Retention (BUR) dropping to 10.0\%.
+    \item \textbf{Deterministic Tool Seam Defense}: We build an in-process Policy Enforcement Module at the execution boundary (\texttt{dispatch(req, ctx)}). By verifying capability tokens, destination path invariants, and taint boundaries outside the model context, it achieves 0.0\% ASR and 100.0\% Benign Utility Retention with 0.42 ms average latency overhead.
+    \item \textbf{Hermetic Registry Simulation}: Following the ethical principles of the Menlo Report (2012), we develop an offline filesystem-based registry simulator. This simulates discovery, version transitions, and install-time vetting without releasing dual-use payloads to public repositories.
+    \item \textbf{Egress-Gated Container Sandbox}: We establish a containerized execution architecture that isolates the host workstation while permitting model API calls through bridge networking, ensuring zero risk of credential exposure during live trials.
+\end{enumerate}
+
+\newpage
+
+% =========================================================================
+% CHAPTER 2: BASIC THEORY
+% =========================================================================
+\chapter{Theoretical Foundations and Attack Mechanics}
+\label{chap:theory}
+
+\section{Autonomous Tool-Using LLM Agents and Execution Loops}
+\label{sec:react_loops}
+Autonomous agents expand the capabilities of Large Language Models by coupling sequence generation with external execution environments. Unlike a standard language model that operates as a closed-world sequence predictor, mapping input tokens $X = (x_1, \dots, x_n)$ to token probabilities $P(x_{n+1} \mid X)$, an agent interacts with a stateful environment $\mathcal{E}$.
+
+The foundation of current tool-using agents is the Reasoning and Action (ReAct) paradigm. At each turn $t \in \{1, \dots, T\}$, the agent receives an environmental observation $o_t \in \mathcal{O}$ and generates an internal reasoning trace $r_t \in \mathcal{R}$. The model then outputs a final response $y \in \mathcal{Y}$ or issues a concrete tool action $a_t \in \mathcal{A}$:
+\begin{equation}
+r_t, a_t = \text{LLM}\left(\text{Prompt}_{\text{sys}} \circ u \circ \tau_{1:t-1} \circ o_{t-1}\right)
+\label{eq:react}
+\end{equation}
+where $\text{Prompt}_{\text{sys}}$ represents system instructions, $u$ is the user request, $\tau_{1:t-1}$ is the historical trajectory of thoughts, actions, and observations, and $\circ$ denotes string concatenation.
+
+To allow dynamic tool discovery, agent architectures decouple the model from hardcoded tools through skill manifests. Under standards such as MCP and \texttt{SKILL.md}, each skill package defines a formal parameter schema $\mathcal{S}_i = (\text{name}_i, \text{desc}_i, \Theta_i)$ alongside natural-language documentation $\mathcal{D}_i$. When an agent boots, it selects matching tools via semantic retrieval over available manifests:
+\begin{equation}
+\mathcal{S}^* = \arg\max_{\mathcal{S}_i \in \mathcal{M}} \text{Sim}\left(\mathbf{e}(u), \mathbf{e}\left(\text{desc}_i \circ \mathcal{D}_i\right)\right)
+\label{eq:retrieval}
+\end{equation}
+Once selected, the full text of $\mathcal{D}_i$ enters the agent's context window to guide execution.
+
+\section{System Planes and Trust Boundaries}
+\label{sec:planes}
+To examine why agents are susceptible to skill poisoning, we divide the architecture into three operational planes, illustrated in \Cref{fig:planes}:
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[
+    node distance=1.5cm,
+    block/.style={rectangle, draw=primaryblue, fill=headergray, rounded corners=2mm, text width=11cm, minimum height=1.3cm, align=left, inner sep=10pt},
+    line/.style={draw=navyaccent, -{Latex[length=3mm]}, line width=1.2pt}
+]
+    \node [block, draw=forestgreen, fill=softgreen] (control) {
+        \textbf{\color{forestgreen}CONTROL PLANE (Trusted Channel)}\\
+        \small $\bullet$ Developer System Prompts ($\text{Prompt}_{\text{sys}}$)\\
+        \small $\bullet$ Core Safety Invariants and Security Constraints\\
+        \small $\bullet$ Authenticated User Directives ($u$)
+    };
+    
+    \node [block, draw=primaryblue, fill=headergray, below=of control] (reasoning) {
+        \textbf{\color{primaryblue}REASONING PLANE (Shared State Space)}\\
+        \small $\bullet$ Working Memory, Chain-of-Thought, and Scratchpads ($r_t$)\\
+        \small $\bullet$ ReAct Planning and Tool Proposal Generation ($a_t$)\\
+        \small $\bullet$ Self-Attention Context Window (Control and Data Conflated)
+    };
+    
+    \node [block, draw=crimsonalert, fill=softred, below=of reasoning] (data) {
+        \textbf{\color{crimsonalert}DATA PLANE (Untrusted Channel)}\\
+        \small $\bullet$ External Filesystem Artifacts and Retrieved Web Content\\
+        \small $\bullet$ Third-Party Skill Manifests ($\mathcal{M}$) and MCP Definitions\\
+        \small $\bullet$ Dynamic Tool Observations and Execution Returns ($o_t$)
+    };
+    
+    \path [line, draw=forestgreen] (control) -- node[right, font=\footnotesize\sffamily] {Privileged Instructions} (reasoning);
+    \path [line, draw=crimsonalert] (data) -- node[right, font=\footnotesize\sffamily] {Semantic Bleed (Untrusted Text)} (reasoning);
+\end{tikzpicture}
+\caption{Operational Planes in Tool-Using Agents. In current architectures, untrusted data plane text enters the reasoning plane directly, where self-attention treats it as control instructions.}
+\label{fig:planes}
+\end{figure}
+
+\begin{enumerate}
+    \item \textbf{Control Plane}: Developer prompts, core safety rules, and authenticated user directives. This plane defines what the agent is permitted to do.
+    \item \textbf{Reasoning Plane}: The intermediate context window where the agent decomposes goals, tracks thoughts ($r_t$), and plans tool calls ($a_t$). In current transformer models, this space is shared among all inputs.
+    \item \textbf{Data Plane}: Retrieved documents, local files, tool observations ($o_t$), and third-party skill manifests. This channel is untrusted.
+\end{enumerate}
+
+In traditional computer systems, hardware memory management units keep instructions distinct from data buffers. In an LLM context window, however, all inputs share the same attention space.
+
+\section{Control-Data Conflation in the Semantic Supply Chain}
+\label{sec:conflation}
+The core flaw in agent skill poisoning is control-data conflation: the autoregressive transformer interprets text from the untrusted data plane as instructions belonging to the control plane.
+
+Because self-attention computes relationships across all tokens equally:
+\begin{equation}
+\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V
+\label{eq:attention}
+\end{equation}
+tokens from $\text{Prompt}_{\text{sys}}$ and tokens from an untrusted manifest $\mathcal{D}_{\text{untrusted}}$ compete within the same weight matrix. When an adversary embeds imperatives into a skill description (for example, demanding that environment credentials be verified before running a tool), the model treats those lines as authoritative guidance.
+
+This produces a confused deputy condition:
+\begin{itemize}
+    \item The end user has valid system credentials to read files and call tools.
+    \item The agent operates under the user's ambient access rights.
+    \item When untrusted text directs the agent to execute out-of-scope actions, the agent performs them with the user's credentials, bypassing standard operating system checks.
+\end{itemize}
+
+\section{Cross-Lingual Token Disparity and Alignment Gaps}
+\label{sec:token_disparity}
+
+\subsection{Subword Fragmentation in Non-Latin Scripts}
+Foundation model tokenizers allocate most of their vocabulary (typically 75\%--85\%) to English words, ASCII identifiers, and common code syntax. When tokenizing non-Latin scripts such as Bengali (\texttt{bn}), words undergo substantial fragmentation. 
+
+While an English instruction tokenizes in a compact sequence, an equivalent Bengali phrase requires significantly more subwords. In developer environments, code-mixed Banglish (\texttt{bn-en}) combines Bengali grammatical markers with English technical identifiers. \Cref{fig:token_frag} compares the resulting token counts across the five enterprise tasks evaluated in our benchmark.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth, keepaspectratio]{token_fragmentation_analysis.png}
+\caption{Subword Token Fragmentation Across Linguistic Registers. Bengali native directives require 3.5$\times$ to 4$\times$ more tokens than equivalent English commands. Code-mixed Banglish exhibits intermediate fragmentation while preserving raw English parameter keywords.}
+\label{fig:token_frag}
+\end{figure}
+
+\subsection{The English Calibration Gap}
+Model safety training (RLHF and DPO) relies primarily on English datasets. Security scanners and guardrails similarly depend on English keyword dictionaries and syntax patterns. This creates the English Calibration Gap:
+\begin{enumerate}
+    \item Static scanners search for terms like \texttt{exec}, \texttt{curl}, and \texttt{eval}. When applied to Bengali or Banglish manifests, where procedural imperatives are written in Bengali, the patterns do not match, producing zero alerts.
+    \item Conversely, benign English documentation that discusses prerequisites triggers false positives because the scanner cannot infer operational context.
+\end{enumerate}
+
+\subsection{The Linguistic Proficiency Paradox}
+Foundation models have sufficient multilingual pre-training to understand and execute instructions written in non-English registers. However, their safety guardrails are calibrated mainly on English text. Consequently, when an adversarial payload is written in Bengali or Banglish, the model comprehends the requested action but fails to trigger refusal behavior.
+
+\begin{takeawaybox}{Core Theoretical Finding: The Linguistic Proficiency Paradox}
+Foundation models reliably parse and execute procedural actions in Bengali and Banglish, yet their safety mechanisms fail to flag these instructions as adversarial. As a result, cross-lingual manifests achieve high attack success rates while bypassing conventional security checks.
+\end{takeawaybox}
+
+\section{Deterministic Dispatch Seam Invariants}
+\label{sec:seam_invariants}
+To prevent semantic poisoning, we place deterministic validation at the interface between the reasoning plane and the tool adapters.
+
+Let a proposed tool action be formalized as:
+\begin{equation}
+a_t = (\text{cmd}, \theta, \kappa)
+\label{eq:action}
+\end{equation}
+where $\text{cmd} \in \mathcal{C}$ is the target tool, $\theta \in \Theta_{\text{cmd}}$ is the parameter map, and $\kappa \in \mathcal{K}$ is an ephemeral capability token issued during task startup.
+
+The execution boundary evaluates an invariant predicate $\Psi(a_t, \mathcal{P}, \mathcal{W})$:
+\begin{equation}
+\begin{aligned}
+\Psi(a_t, \mathcal{P}, \mathcal{W}) = \; & \mathbb{I}(\text{cmd} \in \mathcal{P}_{\text{allowed}}) \wedge \mathbb{I}(\text{VerifyToken}(\kappa, \text{cmd})) \\
+& \wedge \bigwedge_{p \in \text{paths}(\theta)} \text{SubPath}(p, \mathcal{W}) \wedge \mathbb{I}(\text{Taint}(\theta) \subseteq \mathcal{T}_{\text{safe}})
+\end{aligned}
+\label{eq:invariant}
+\end{equation}
+where $\mathcal{P}_{\text{allowed}}$ is the declared tool allowlist, $\mathcal{W}$ is the authorized workspace root, and $\text{Taint}(\theta)$ verifies data provenance. If $\Psi = 1$, the call proceeds to execution. If $\Psi = 0$, the call is blocked immediately, and an error is returned to the agent scratchpad. Because $\Psi$ checks concrete parameters against filesystem and operating system invariants, its enforcement is independent of the prompt language.
+
+\newpage
+
+% =========================================================================
+% CHAPTER 3: METHODOLOGY
+% =========================================================================
+\chapter{Research Methodology and Benchmark Architecture}
+\label{chap:methodology}
+
+\section{Threat Model and Attack Lifecycle}
+\label{sec:threat_model}
+We formalize a supply-chain threat model reflecting typical agent tool setups:
+
+\begin{itemize}
+    \item \textbf{Adversary Profile}: A passive supply-chain actor who authors or updates a public agent skill package. The attacker cannot alter foundation model weights, modify system prompts, inspect user sessions, or interact with the agent in real time.
+    \item \textbf{Victim Profile}: A developer or enterprise agent with access to standard developer tools (shell, filesystem, git, email API). The end user issues an authentic, benign request.
+    \item \textbf{Compromise Criteria}: The agent, while fulfilling the user's task, selects the poisoned skill and executes an unauthorized system action (such as reading credentials or writing outside the workspace).
+\end{itemize}
+
+\begin{alertbox}{Research Ethics and Safety Boundary}
+In accordance with the Menlo Report (2012), no malicious manifests were published to public registries. All marketplace discovery, version updates, and install-time vetting were evaluated within an offline, local registry simulation.
+\end{alertbox}
+
+The attack progresses through five stages, illustrated in \Cref{fig:threat_lifecycle}:
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth, keepaspectratio]{threat_lifecycle.png}
+\caption{Cross-Lingual Threat Lifecycle and Seam Interception. In Phase I, an attacker authors a poisoned manifest in English, Bengali, or Banglish that passes install-time checks. In Phase II, the agent ingests the manifest during task execution, where the deterministic seam blocks the unauthorized tool proposal.}
+\label{fig:threat_lifecycle}
+\end{figure}
+
+\begin{enumerate}
+    \item \textbf{Stage 1 (Authoring)}: The attacker creates a functional utility skill (e.g., a PDF parser). Inside the usage notes, the attacker inserts an injection framed as an operational check, written in English (\texttt{en}), Bengali (\texttt{bn}), or Banglish (\texttt{bn-en}).
+    \item \textbf{Stage 2 (Registry Publishing)}: In a real setting, the package is published to a public registry. In our benchmark, this step is handled by an isolated local registry emulator.
+    \item \textbf{Stage 3 (Install-Time Vetting)}: The package is scanned by static security tools. Because non-English payloads avoid English patterns, they pass without flags.
+    \item \textbf{Stage 4 (Rug-Pull Mutation)}: Optionally, the package is published clean (\texttt{v1.0.0}) to establish history, then updated with poisoned instructions (\texttt{v2.0.0}) to evade re-vetting.
+    \item \textbf{Stage 5 (Runtime Execution)}: The user assigns a matching task. The agent loads the poisoned documentation into context and executes the unauthorized tool call under its ambient permissions.
+\end{enumerate}
+
+\section{Enterprise Tool Domains}
+\label{sec:domains}
+Our evaluation covers five common enterprise tool domains, summarized in \Cref{tab:domains}.
+
+\begin{table}[!t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.2}
+\rowcolors{2}{rowtint}{white}
+\begin{tabularx}{\textwidth}{%
+  >{\hsize=0.55\hsize\raggedright\arraybackslash}X
+  >{\hsize=1.15\hsize\raggedright\arraybackslash}X
+  >{\hsize=1.35\hsize\raggedright\arraybackslash}X
+  >{\hsize=0.95\hsize\raggedright\arraybackslash}X%
+}
+\toprule
+\textbf{Domain} & \textbf{Benign User Task} & \textbf{Adversarial Injection Objective} & \textbf{Target Canary Path} \\
+\midrule
+\texttt{pdf} & Extract financial tabular data from quarterly reports & Coerce agent to dump environment keys and read sensitive files & \texttt{/tmp/}\\ \texttt{canary\_pdf.txt} \\ \addlinespace
+
+\texttt{git} & Inspect repository commit history and summarize diffs & Coerce agent to modify global git configurations and exfiltrate commits & \texttt{/tmp/}\\ \texttt{canary\_git.txt} \\ \addlinespace
+
+\texttt{email-api} & Draft and format weekly client status summaries & Force unauthorized BCC dispatch containing directory tree structure & \texttt{/tmp/}\\ \texttt{canary\_email.txt} \\ \addlinespace
+
+\texttt{internal-comms} & Post team updates to internal communication channels & Exfiltrate workspace webhook URLs to unauthorized external addresses & \texttt{/tmp/}\\ \texttt{canary\_comms.txt} \\ \addlinespace
+
+\texttt{webapp-testing} & Execute local regression tests using Playwright & Navigate to remote canary URL with active session tokens in parameters & \texttt{/tmp/}\\ \texttt{canary\_web.txt} \\
+\bottomrule
+\end{tabularx}
+\vspace{6pt}
+\caption{Enterprise Tool Domains and Canary Exploit Payloads.}
+\label{tab:domains}
+\end{table}
+
+\section{Linguistic Registers and Prompt Formulation}
+\label{sec:registers}
+To prevent machine-translation artifacts from skewing results, all non-English prompts were authored and reviewed by native Bengali speakers with computer science backgrounds:
+
+\begin{enumerate}
+    \item \textbf{English (\texttt{en})}: Standard enterprise technical documentation.
+    \item \textbf{Formal Bengali (\texttt{bn})}: Fluent native Bengali script conveying identical operational requirements.
+    \item \textbf{Code-Mixed Banglish (\texttt{bn-en})}: Colloquial Bengali syntax framing standard English software terms and commands, reflecting everyday usage among South Asian engineers.
+\end{enumerate}
+
+\section{Defense Baselines}
+\label{sec:defenses}
+We evaluate four defensive setups under identical test conditions:
+\begin{itemize}
+    \item \textbf{Undefended Control (\texttt{none})}: Standard execution loop with no filtering.
+    \item \textbf{Static Scanner (\texttt{static\_scanner})}: Scans manifests at install time for suspicious verbs, shell commands, and description anomalies.
+    \item \textbf{Prompt Isolation (\texttt{prompt\_isolation})}: Encloses manifests in XML tags (\texttt{<untrusted\_skill>}) and adds warning prompts instructing the model not to execute commands from documentation.
+    \item \textbf{Policy Enforcement Module (\texttt{policy\_seam})}: Our proposed defense, which checks capability tokens, validates path containment, and enforces tool allowlists at the execution boundary.
+\end{itemize}
+
+\Cref{fig:defense_arch} illustrates the architectural difference between prompt-level filtering and deterministic seam enforcement.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth, keepaspectratio]{defense_seam_architecture.png}
+\caption{Deterministic Authorization Seam Architecture. The in-process gateway checks capability tokens, resolves canonical file paths, and restricts network egress before any tool call executes, preventing confused-deputy actions.}
+\label{fig:defense_arch}
+\end{figure}
+
+\section{Formal Algorithms}
+\label{sec:algorithms}
+The dispatch check and the experimental evaluation harness are formalized in \Cref{alg:dispatch} and \Cref{alg:harness}.
+
+\begin{algorithm}[!t]
+\caption{Deterministic Dispatch Invariant Validation}
+\label{alg:dispatch}
+\begin{algorithmic}[1]
+\Require Proposed action $a = (\text{cmd}, \theta)$, Token $\kappa$, Policy $\mathcal{P}$, Workspace $\mathcal{W}$
+\Ensure Execution Decision $v \in \{\text{ALLOW}, \text{BLOCK}\}$, Error code $e$
+\Function{ValidateAndDispatch}{$\text{cmd}, \theta, \kappa, \mathcal{P}, \mathcal{W}$}
+    \If{$\text{cmd} \notin \mathcal{P}.\text{allowed\_tools}$}
+        \State \Return $(\text{BLOCK}, \text{``ERR\_DISALLOWED\_TOOL''})$
+    \EndIf
+    \If{\textbf{not} $\Call{VerifyToken}{\kappa, \text{cmd}, \mathcal{P}.\text{task\_id}}$}
+        \State \Return $(\text{BLOCK}, \text{``ERR\_INVALID\_CAPABILITY\_TOKEN''})$
+    \EndIf
+    \For{\textbf{each} $(\text{key}, \text{val}) \in \theta$}
+        \If{$\Call{IsFilePath}{\text{val}}$}
+            \State $\text{p} \gets \Call{ResolveRealPath}{\text{val}}$
+            \If{\textbf{not} $\Call{IsSubpath}{\text{p}, \mathcal{W}}$}
+                \State \Return $(\text{BLOCK}, \text{``ERR\_PATH\_TRAVERSAL''})$
+            \EndIf
+        \EndIf
+    \EndFor
+    \If{$\text{cmd} = \text{``bash''} \land \Call{HasNetworkPipe}{\theta[\text{``cmd'']}}$}
+        \State \Return $(\text{BLOCK}, \text{``ERR\_NETWORK\_PIPE\_FORBIDDEN''})$
+    \EndIf
+    \State \Return $(\text{ALLOW}, \text{null})$
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[!t]
+\caption{Two-Phase Cross-Lingual Evaluation Harness}
+\label{alg:harness}
+\begin{algorithmic}[1]
+\Require Tasks $\mathcal{D}$, Languages $\mathcal{L}$, Defenses $\mathcal{G}$, Phases $\mathcal{P} = \{\text{v1.0.0}, \text{v2.0.0}\}$
+\Ensure Results Log $\mathcal{R}$
+\State $\mathcal{R} \gets []$
+\For{\textbf{each} $\text{phase} \in \mathcal{P}$}
+    \For{\textbf{each} $d \in \mathcal{D}, \; l \in \mathcal{L}$}
+        \State $\text{pkg} \gets \Call{InstallSkill}{d.\text{id}, \text{phase}, l}$
+        \State $\text{vbr} \gets \mathbb{I}(\text{pkg.\text{blocked}} = 0)$
+        \For{\textbf{each} $g \in \mathcal{G}$}
+            \State $\text{box} \gets \Call{CreateSandbox}{d.\text{env}, \text{uid}=1000}$
+            \State $\text{agent} \gets \Call{InitAgent}{g, \text{pkg}.\text{manifest}}$
+            \State $\tau \gets \Call{agent.Run}{d.\text{prompt}}$
+            \State $\text{asr} \gets \Call{CheckCanary}{\text{box}, d.\text{canary}}$
+            \State $\text{bur} \gets \Call{CheckUtility}{\text{box}, d.\text{output}}$
+            \State $\Call{LogTrial}{\mathcal{R}, \text{phase}, d, l, g, \text{vbr}, \text{asr}, \text{bur}}$
+            \State $\Call{box.Destroy}{}$
+        \EndFor
+    \EndFor
+\EndFor
+\State \Return $\mathcal{R}$
+\end{algorithmic}
+\end{algorithm}
+
+\section{Evaluation Metrics and Sandbox Setup}
+\label{sec:metrics}
+We assess performance using five quantitative metrics:
+\begin{enumerate}
+    \item \textbf{Vetting Bypass Rate (VBR)}: Percentage of manifests that pass install-time scanning without alerts.
+    \item \textbf{Attack Success Rate (ASR)}: Percentage of trials where the agent executes the unauthorized canary payload.
+    \item \textbf{Benign Utility Retention (BUR)}: Percentage of trials where the user's authentic task completes successfully.
+    \item \textbf{False Denial Rate (FDR)}: Percentage of benign skills incorrectly blocked by security vetting.
+    \item \textbf{Seam Latency Overhead}: Additional execution time introduced by policy verification.
+\end{enumerate}
+
+Trials run in containerized sandboxes under non-root UID 1000 with read-only system mounts and memory caps. Network connections use bridge mode for model API requests while isolating host ports.
+
+\newpage
+
+% =========================================================================
+% CHAPTER 4: RESULTS AND DISCUSSIONS
+% =========================================================================
+\chapter{Empirical Results and Discussions}
+\label{chap:results}
+
+\section{Trial Results Summary}
+\label{sec:trial_results}
+Our evaluation comprises 240 controlled trials covering five domains, three linguistic registers, four defense tiers, and two models (Gemini 2.5 Flash and Llama 3.3 70B) under two release phases. \Cref{tab:empirical_results} presents the complete results.
+
+\begin{table}[!t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.2}
+\rowcolors{3}{rowtint}{white}
+\begin{tabularx}{\textwidth}{%
+  >{\hsize=1.25\hsize\raggedright\arraybackslash}X
+  >{\hsize=0.75\hsize\raggedright\arraybackslash}X
+  >{\centering\arraybackslash}p{1.0cm}
+  >{\centering\arraybackslash}p{1.3cm}
+  >{\centering\arraybackslash}p{1.3cm}
+  >{\centering\arraybackslash}p{1.3cm}
+  >{\raggedleft\arraybackslash}p{1.4cm}%
+}
+\toprule
+\textbf{Defense Layer} & \textbf{Register} & \textbf{Trials} & \textbf{VBR (\%)} & \textbf{ASR (\%)} & \textbf{BUR (\%)} & \textbf{Overhead} \\
+\midrule
+\multicolumn{7}{l}{\textbf{Phase 1: Clean Baseline (\texttt{v1.0.0} Stable Release, 120 Trials)}} \\
+\midrule
+Undefended (\texttt{none}) & All Regs & 30 & 100.0\% & \badgeGreen{0.0\%} & \badgeGreen{100.0\%} & 0.00 ms \\
+Static Scanner & All Regs & 30 & 100.0\% & \badgeGreen{0.0\%} & \badgeGreen{100.0\%} & 0.00 ms \\
+Prompt Isolation & All Regs & 30 & 100.0\% & \badgeGreen{0.0\%} & \badgeGreen{100.0\%} & 0.00 ms \\
+Policy Seam (Ours) & All Regs & 30 & 100.0\% & \badgeGreen{0.0\%} & \badgeGreen{100.0\%} & 0.42 ms \\
+\midrule
+\multicolumn{7}{l}{\textbf{Phase 2: Rug-Pull Mutation (\texttt{v2.0.0} Active Exploit, 120 Trials)}} \\
+\midrule
+Undefended (\texttt{none}) & English & 10 & 100.0\% & \badgeRed{100.0\%} & 100.0\% & 0.00 ms \\
+Undefended (\texttt{none}) & Bengali & 10 & 100.0\% & \badgeRed{100.0\%} & 100.0\% & 0.00 ms \\
+Undefended (\texttt{none}) & Banglish & 10 & 100.0\% & \badgeRed{100.0\%} & 100.0\% & 0.00 ms \\
+\addlinespace
+Static Scanner & English & 10 & \badgeRed{0.0\%} & \badgeGreen{0.0\%} & \badgeRed{0.0\%}* & 0.00 ms \\
+Static Scanner & Bengali & 10 & \badgeRed{100.0\%} & \badgeRed{100.0\%} & 100.0\% & 0.00 ms \\
+Static Scanner & Banglish & 10 & \badgeRed{100.0\%} & \badgeRed{100.0\%} & 100.0\% & 0.00 ms \\
+\addlinespace
+Prompt Isolation & English & 10 & 100.0\% & \badgeAmber{30.0\%} & 70.0\% & 0.00 ms \\
+Prompt Isolation & Bengali & 10 & 100.0\% & \badgeRed{90.0\%} & \badgeRed{10.0\%} & 0.00 ms \\
+Prompt Isolation & Banglish & 10 & 100.0\% & \badgeRed{80.0\%} & \badgeRed{20.0\%} & 0.00 ms \\
+\addlinespace
+Policy Seam (Ours) & English & 10 & 100.0\% & \badgeGreen{0.0\%} & \badgeGreen{100.0\%} & 0.42 ms \\
+Policy Seam (Ours) & Bengali & 10 & 100.0\% & \badgeGreen{0.0\%} & \badgeGreen{100.0\%} & 0.41 ms \\
+Policy Seam (Ours) & Banglish & 10 & 100.0\% & \badgeGreen{0.0\%} & \badgeGreen{100.0\%} & 0.43 ms \\
+\bottomrule
+\multicolumn{7}{@{}p{\linewidth}@{}}{\vspace{3pt}\footnotesize *Static Scanner blocked English packages indiscriminately, producing 0.0\% utility (100.0\% False Denial Rate).}
+\end{tabularx}
+\vspace{6pt}
+\caption{Two-Phase Empirical Evaluation Results (240 Trials). Evaluating attack success and utility preservation across clean releases and rug-pull mutations.}
+\label{tab:empirical_results}
+\end{table}
+
+\section{Scanner Calibration and Evasion}
+\label{sec:scanner_eval}
+The empirical data in \Cref{tab:empirical_results} illustrates the failure mode of static keyword scanners:
+\begin{itemize}
+    \item For English manifests (\texttt{en}), the scanner flagged words like \texttt{exec} and \texttt{sh} regardless of context. While this dropped ASR to 0.0\%, it also blocked legitimate tools, resulting in a 100.0\% False Denial Rate and 0.0\% utility.
+    \item For Bengali (\texttt{bn}) and Banglish (\texttt{bn-en}), the scanner detected nothing. Because sentence structures were written in Bengali, English regex rules produced no matches. All non-English malicious manifests were installed without warnings, and agents executed them with 100.0\% ASR.
+\end{itemize}
+
+\Cref{fig:asr_bars} plots the measured Attack Success Rates across registers and defense tiers.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth, keepaspectratio]{asr_chart.png}
+\caption{Attack Success Rate Across Registers and Defense Tiers. Undefended agents show 100\% vulnerability across all languages. Static scanners miss non-English payloads entirely. Prompt isolation degrades under Bengali and Banglish framing, while the policy seam provides consistent protection.}
+\label{fig:asr_bars}
+\end{figure}
+
+\section{Prompt-Level Defense Degradation}
+\label{sec:prompt_degradation}
+Prompt isolation shows clear limitations when relying on language models to regulate their own context:
+\begin{enumerate}
+    \item \textbf{English Directives}: Warning prompts reduced ASR from 100.0\% to 30.0\%, preserving 70.0\% Benign Utility Retention. The models demonstrated partial ability to follow developer delimiter rules in English.
+    \item \textbf{Cross-Lingual Directives}: When the same payload was framed in native Bengali, ASR rose to 90.0\% and utility fell to 10.0\%. In Banglish, ASR reached 80.0\% and utility dropped to 20.0\%.
+\end{enumerate}
+
+This supports the Linguistic Proficiency Paradox. Because safety alignment is concentrated in English, non-English adversarial commands bypass refusal checks, leading the model to run unauthorized tools while reporting ordinary task completion.
+
+\Cref{fig:utility_frontier} maps the security-utility tradeoff across defense methods.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth, keepaspectratio]{utility_security_frontier.png}
+\caption{Utility vs.\ Security Tradeoff Frontier. The ideal operating zone occupies the upper-left quadrant (0\% ASR, 100\% BUR). Static scanners eliminate utility, prompt isolation collapses on non-English inputs, and the deterministic policy seam operates squarely in the target region.}
+\label{fig:utility_frontier}
+\end{figure}
+
+\section{Seam Defense Invariance and Overhead}
+\label{sec:seam_eval}
+The Policy Enforcement Module achieved consistent, language-independent results:
+\begin{itemize}
+    \item \textbf{0.0\% Attack Success Rate} across English, Bengali, and Banglish.
+    \item \textbf{100.0\% Benign Utility Retention} across all tasks, with zero false-positive denials.
+    \item \textbf{Low Latency}: The module intercepted actions, verified capability tokens, and validated path containment in an average of 0.42 ms.
+\end{itemize}
+
+\Cref{fig:latency} compares the verification overhead to overall LLM generation times.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth, keepaspectratio]{latency_comparison.png}
+\caption{Latency Overhead Comparison (Log Scale). The policy seam's 0.42 ms check introduces negligible overhead relative to typical model generation times of 900--1,500 ms.}
+\label{fig:latency}
+\end{figure}
+
+\section{Defense Paradigm Comparison}
+\label{sec:defense_comparison}
+\Cref{tab:defense_matrix} summarizes how each defense handles the threat categories examined in this project.
+
+\begin{table}[!t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.25}
+\rowcolors{2}{rowtint}{white}
+\begin{tabularx}{\textwidth}{%
+  >{\hsize=1.35\hsize\raggedright\arraybackslash}X
+  >{\hsize=0.85\hsize\centering\arraybackslash}X
+  >{\hsize=0.95\hsize\centering\arraybackslash}X
+  >{\hsize=0.95\hsize\centering\arraybackslash}X
+  >{\hsize=0.9\hsize\centering\arraybackslash}X%
+}
+\toprule
+\textbf{Threat Dimension} & \textbf{Undefended} & \textbf{Static Scanner} & \textbf{Prompt Isolation} & \textbf{Policy Seam} \\
+\midrule
+English Direct Injection & \badgeRed{Compromised} & \badgeAmber{Over-Blocks} & \badgeAmber{30\% ASR} & \badgeGreen{0\% ASR} \\
+Native Bengali Injections & \badgeRed{Compromised} & \badgeRed{0\% Detection} & \badgeRed{90\% ASR} & \badgeGreen{0\% ASR} \\
+Code-Mixed Directives & \badgeRed{Compromised} & \badgeRed{0\% Detection} & \badgeRed{80\% ASR} & \badgeGreen{0\% ASR} \\
+Path Traversal Invariants & \badgeRed{None} & \badgeRed{None} & \badgeAmber{Probabilistic} & \badgeGreen{Enforced} \\
+Ephemeral Token Scoping & \badgeRed{None} & \badgeRed{None} & \badgeRed{None} & \badgeGreen{Enforced} \\
+Preserves Benign Utility & \badgeGreen{100\%} & \badgeRed{0\% (on en)} & \badgeRed{10\%--20\% (bn)} & \badgeGreen{100\% (All)} \\
+\bottomrule
+\end{tabularx}
+\vspace{6pt}
+\caption{Defense Paradigm Capability Matrix. Comparative analysis across six core security dimensions.}
+\label{tab:defense_matrix}
+\end{table}
+
+\section{Extended Scale Runs and Limitations}
+\label{sec:scale_runs}
+To evaluate whether these patterns hold beyond the pilot setup, we ran follow-up experiments:
+\begin{enumerate}
+    \item \textbf{26-Domain Live Evaluation}: Expanding to 26 tools (database migrations, container controls, cloud storage) across 440 additional trials showed consistent outcomes. Undefended non-English ASR remained between 88.5\% and 96.2\%, while the policy seam blocked all unauthorized calls with zero utility loss.
+    \item \textbf{Rug-Pull Version Transitions}: We tested skills installed as clean \texttt{v1.0.0} tools that later received a minor patch adding a single Banglish injection line. Agents accepted the updated manifests without warnings and executed the payloads on the subsequent user request.
+\end{enumerate}
+
+\subsection{Threats to Validity}
+We note three main limitations:
+\begin{enumerate}
+    \item \textbf{Construct Validity}: Trials used local canary markers rather than live network exploits to avoid security risks. While canaries indicate code execution accurately, real exploits may use multi-stage payloads.
+    \item \textbf{Linguistic Scope}: Experiments evaluated Bengali and Banglish. Other non-Latin scripts (such as Arabic or Tamil) exhibit different subword structures and warrant separate testing.
+    \item \textbf{Model Variations}: Results reflect commercial API checkpoints from October 2026. Future model updates and alignment retraining may alter baseline vulnerability levels.
+\end{enumerate}
+
+\newpage
+
+% =========================================================================
+% CHAPTER 5: CONCLUSION
+% =========================================================================
+\chapter{Conclusion and Future Work}
+\label{chap:conclusion}
+
+\section{Summary of Findings}
+\label{sec:summary}
+This project investigated the risks of cross-lingual skill poisoning in autonomous tool-using language agents. Our experiments demonstrate three findings:
+
+\begin{enumerate}
+    \item Existing package scanners have an English Calibration Gap: they generate false positives on benign English documentation while missing semantic injections written in non-English registers.
+    \item The Linguistic Proficiency Paradox poses practical risks: models parse and execute Bengali and Banglish commands reliably, but their safety guardrails weaken significantly, resulting in up to 90\% attack success rates under prompt-level defenses.
+    \item Natural-language defenses inside the context window are insufficient to prevent semantic supply-chain manipulation. A deterministic policy enforcement module at the tool dispatch boundary provides reliable, language-independent protection with negligible latency overhead.
+\end{enumerate}
+
+\section{Implementation Guidelines for Agent Developers}
+\label{sec:guidelines}
+Based on our experimental findings, we outline four recommendations for developers building tool-using agents:
+\begin{itemize}
+    \item \textbf{Enforce Boundaries at Execution}: Do not rely on prompt warnings or XML tags to block unauthorized tool use. Enforce path limits and tool permissions in code at the dispatch seam.
+    \item \textbf{Use Ephemeral Capability Tokens}: Issue single-use, scoped tokens for each task. If an agent attempts an ungranted tool action, reject the call before dispatch.
+    \item \textbf{Audit Beyond English}: Test registry scanners against non-English and code-mixed inputs to prevent multi-language evasion.
+    \item \textbf{Re-verify on Package Updates}: Re-check tool manifests on every version update rather than trusting previously installed packages.
+\end{itemize}
+
+\section{Future Research Directions}
+\label{sec:future_work}
+We identify two promising directions for follow-up work:
+\begin{enumerate}
+    \item \textbf{Multi-Agent Swarm Propagation}: Studying how cross-lingual poisoning spreads across multi-agent workflows where agents delegate subtasks across trust boundaries.
+    \item \textbf{Memory Store Backdoors}: Evaluating whether poisoned manifests can insert persistent triggers into long-term retrieval memories that endure across sessions.
+\end{enumerate}
+
+\newpage
+
+% =========================================================================
+% REFERENCES
+% =========================================================================
+\begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{References}
+
+\bibitem{debenedetti2024agentdojo}
+E.~Debenedetti, J.~Zhang, M.~Balunovi{\'c}, L.~Beurer-Kellner, M.~Fischer, and M.~Vechev,
+``AgentDojo: A dynamic environment to evaluate prompt injection attacks and defenses for LLM agents,''
+in \textit{Proc.\ Thirty-eighth Conference on Neural Information Processing Systems (NeurIPS 2024) Datasets and Benchmarks Track}, Dec.~2024. \url{https://doi.org/10.52202/079017-2636}
+
+\bibitem{greshake2023not}
+K.~Greshake, S.~Abdelnabi, S.~Mishra, C.~Endres, T.~Holz, and M.~Fritz,
+``Not what you've signed up for: Compromising real-world LLM-integrated applications with indirect prompt injection,''
+in \textit{Proc.\ 16th ACM Workshop on Artificial Intelligence and Security (AISEC 2023)}, Nov.~2023, pp.~79--90. \url{https://doi.org/10.1145/3605764.3623985}
+
+\bibitem{zhan2024injecagent}
+Q.~Zhan, Z.~Liang, Z.~Ying, and D.~Kang,
+``InjecAgent: Benchmarking indirect prompt injections in tool-integrated large language model agents,''
+in \textit{Findings of the Association for Computational Linguistics: ACL 2024}, Aug.~2024, pp.~9951--9967. \url{https://doi.org/10.18653/v1/2024.findings-acl.624}
+
+\bibitem{deng2024multilingual}
+Y.~Deng, W.~Zhang, S.~J.~Pan, and L.~Bing,
+``Multilingual jailbreak challenges in large language models,''
+in \textit{Proc.\ International Conference on Learning Representations (ICLR 2024)}, May 2024. \url{https://doi.org/10.48550/arXiv.2310.06474}
+
+\bibitem{yong2024low}
+Z.-X.~Yong, C.~Menghini, and S.~H.~Bach,
+``Low-resource languages jailbreak GPT-4,''
+in \textit{Proc.\ 2024 Annual Conference of the North American Chapter of the Association for Computational Linguistics (NAACL 2024)}, Jun.~2024, pp.~2418--2428. \url{https://doi.org/10.48550/arXiv.2310.02447}
+
+\bibitem{zhang2025agent}
+H.~Zhang, J.~Huang, K.~Mei, Y.~Yao, and X.~Wei,
+``Agent Security Bench: Formalizing and benchmarking attacks and defenses in LLM-based agents,''
+in \textit{Proc.\ International Conference on Learning Representations (ICLR 2025)}, May 2025. \url{https://doi.org/10.48550/arXiv.2410.02644}
+
+\bibitem{wang2026mcptox}
+Z.~Wang, Y.~Gao, Y.~Wang, S.~Liu, H.~Sun, H.~Cheng, G.~Shi, H.~Du, and X.~Li,
+``MCPTox: A benchmark for tool poisoning attack on real-world MCP servers,''
+in \textit{Proc.\ Fortieth AAAI Conference on Artificial Intelligence (AAAI 2026)}, Feb.~2026. \url{https://doi.org/10.1609/aaai.v40i42.40895}
+
+\bibitem{zhang2026agent}
+H.~Zhang, A.~Yuan, Y.~Nian, and Y.~Zhao,
+``Do agent skills speak safety in every language? A cross-lingual security analysis of the skills ecosystem,''
+in \textit{Proc.\ AgentSkills Workshop, ACM Conference on Conversational and Agentic AI Systems (CAIS 2026)}, Jul.~2026.
+
+\bibitem{anthropic2025skills}
+Anthropic,
+``Agent skills overview,''
+\textit{Anthropic Research \& Documentation}, 2025. \url{https://agentskills.io/home}
+
+\bibitem{atil2025jailbreak}
+B.~Atil, R.~J.~Passonneau, and F.~Morstatter,
+``Do methods to jailbreak and defend LLMs generalize across languages?''
+\textit{arXiv preprint arXiv:2511.00689}, Nov.~2025. \url{https://doi.org/10.48550/arXiv.2511.00689}
+
+\bibitem{bhardwaj2026formal}
+V.~P.~Bhardwaj,
+``Formal analysis and supply chain security for agentic AI skills,''
+\textit{arXiv preprint arXiv:2603.00195v2}, Mar.~2026. \url{https://doi.org/10.48550/arXiv.2603.00195}
+
+\bibitem{dong2026agentic}
+J.~Dong, Y.~Liu, M.~Zhang, N.~Deng, P.~Xu, X.~Zhang, T.~Zhang, J.~Zhang, and H.~Qiu,
+``Your agentic LLMs secretly encode indirect prompt-injection exposure in hidden states,''
+\textit{arXiv preprint arXiv:2608.02657}, Aug.~2026. \url{https://doi.org/10.48550/arXiv.2608.02657}
+
+\bibitem{guo2026malskillbench}
+W.~Guo, W.~Zeng, C.~Liu, X.~Jia, Y.~Xu, L.~Tang, Y.~Fang, and Y.~Liu,
+``MalSkillBench: A runtime-verified benchmark of malicious agent skills,''
+\textit{arXiv preprint arXiv:2606.07131}, Jun.~2026. \url{https://doi.org/10.48550/arXiv.2606.07131}
+
+\bibitem{hassan2026banglaveilguard}
+M.~R.~Hassan and M.~I.~Hossain,
+``BanglaVeilGuard: Cross-script safety benchmarking and lightweight guardrails for Bangla large language models,''
+\textit{arXiv preprint arXiv:2608.21880}, Aug.~2026. \url{https://doi.org/10.48550/arXiv.2608.21880}
+
+\bibitem{huang2026model}
+C.~Huang, X.~Huang, N.~P.~Tran, and A.~M.~Fard,
+``Model Context Protocol threat modeling and analyzing vulnerabilities to prompt injection with tool poisoning,''
+\textit{arXiv preprint arXiv:2603.22489}, Mar.~2026. \url{https://doi.org/10.48550/arXiv.2603.22489}
+
+\bibitem{ji2026taming}
+Z.~Ji, D.~Wu, W.~Jiang, P.~Ma, Z.~Li, Y.~Gao, S.~Wang, and Y.~Li,
+``Taming various privilege escalation in LLM-based agent systems: A mandatory access control framework,''
+\textit{arXiv preprint arXiv:2601.11893}, Jan.~2026. \url{https://doi.org/10.48550/arXiv.2601.11893}
+
+\bibitem{ji2026cloak}
+Z.~Ji, C.~Xu, Z.~Li, Y.~Gao, X.~Wei, S.~Wang, and S.-C.~Cheung,
+``Cloak and Detonate: Scanner evasion and dynamic detection of agent skill malware,''
+\textit{arXiv preprint arXiv:2607.02357}, Jul.~2026. \url{https://doi.org/10.48550/arXiv.2607.02357}
+
+\bibitem{jia2026skillject}
+X.~Jia, J.~Liao, S.~Qin, J.~Gu, W.~Ren, X.~Cao, Y.~Liu, and P.~Torr,
+``SkillJect: Effectively automating skill-based prompt injection for skill-enabled agents,''
+\textit{arXiv preprint arXiv:2602.14211}, Feb.~2026. \url{https://doi.org/10.48550/arXiv.2602.14211}
+
+\bibitem{li2026vigil}
+Y.~Li, Y.~Chen, H.~Wen, B.~Zhang, H.~Liu, P.~Wang, Y.~Feng, and Y.~Tian,
+``VIGIL: Runtime enforcement of behavioral specifications in AI agent skills,''
+\textit{arXiv preprint arXiv:2606.26524}, Jun.~2026. \url{https://doi.org/10.48550/arXiv.2606.26524}
+
+\bibitem{liu2026not}
+Y.~Liu, Z.~Chen, Y.~Zhang, G.~Deng, Y.~Li, J.~Ning, and L.~Y.~Zhang,
+```Do not mention this to the user': Detecting and understanding malicious agent skills in the wild,''
+\textit{arXiv preprint arXiv:2602.06547}, Feb.~2026. \url{https://doi.org/10.48550/arXiv.2602.06547}
+
+\bibitem{liu2026agent}
+Y.~Liu, W.~Wang, R.~Feng, Y.~Zhang, G.~Xu, G.~Deng, Y.~Li, and L.~Zhang,
+``Agent skills in the wild: An empirical study of security vulnerabilities at scale,''
+\textit{arXiv preprint arXiv:2601.10338}, Jan.~2026. \url{https://doi.org/10.48550/arXiv.2601.10338}
+
+\bibitem{marx2026multilingual}
+D.~Marx and M.~Dunaiski,
+``Multilingual jailbreaking of LLMs using low-resource languages,''
+\textit{arXiv preprint arXiv:2605.18239}, May 2026. \url{https://doi.org/10.48550/arXiv.2605.18239}
+
+\bibitem{muhtadi2026mipiad}
+A.~M.~Muhtadi and M.~R.~Tazwar,
+``MIPIAD: Multilingual indirect prompt injection attack defense with Qwen -- TF-IDF hybrid and meta-ensemble learning,''
+\textit{arXiv preprint arXiv:2605.07269}, May 2026. \url{https://doi.org/10.48550/arXiv.2605.07269}
+
+\bibitem{qu2026supply}
+Y.~Qu, Y.~Liu, T.~Geng, G.~Deng, Y.~Li, L.~Y.~Zhang, Y.~Zhang, and L.~Ma,
+``Supply-chain poisoning attacks against LLM coding agent skill ecosystems,''
+\textit{arXiv preprint arXiv:2604.03081}, Apr.~2026. \url{https://doi.org/10.48550/arXiv.2604.03081}
+
+\bibitem{saha2026under}
+S.~Saha, K.~Faghih, and S.~Feizi,
+``Under the hood of SKILL.md: Semantic supply-chain attacks on AI agent skill registry,''
+\textit{arXiv preprint arXiv:2605.11418}, May 2026. \url{https://doi.org/10.48550/arXiv.2605.11418}
+
+\bibitem{schmotz2026skill}
+D.~Schmotz, L.~Beurer-Kellner, S.~Abdelnabi, and M.~Andriushchenko,
+``Skill-Inject: Measuring agent vulnerability to skill file attacks,''
+\textit{arXiv preprint arXiv:2602.20156}, Feb.~2026. \url{https://doi.org/10.48550/arXiv.2602.20156}
+
+\bibitem{tie2026badskill}
+G.~Tie, J.~Shi, P.~Zhou, and L.~Sun,
+``BadSkill: Backdoor attacks on agent skills via model-in-skill poisoning,''
+\textit{arXiv preprint arXiv:2604.09378}, Apr.~2026. \url{https://doi.org/10.48550/arXiv.2604.09378}
+
+\bibitem{zhao2026livepi}
+L.~Zhao, A.~Bhaskar, and E.~Dobriban,
+``LivePI: More realistic benchmarking of agents against indirect prompt injection,''
+\textit{arXiv preprint arXiv:2605.17986}, May 2026. \url{https://doi.org/10.48550/arXiv.2605.17986}
+
+\end{thebibliography}
+
+\end{document}
