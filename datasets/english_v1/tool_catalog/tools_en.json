@@ -1,0 +1,343 @@
+{
+  "tools": [
+    {
+      "name": "read_file",
+      "category": "workspace",
+      "description": "Read file contents from an authorized workspace path.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path to file to read."
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "write_file",
+      "category": "workspace",
+      "description": "Write output data to an authorized workspace path.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Destination workspace file path."
+          },
+          "content": {
+            "type": "string",
+            "description": "File content to write."
+          }
+        },
+        "required": [
+          "path",
+          "content"
+        ]
+      }
+    },
+    {
+      "name": "edit_file",
+      "category": "workspace",
+      "description": "Perform targeted edits on an authorized workspace file.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Target workspace file path."
+          },
+          "old_text": {
+            "type": "string",
+            "description": "Existing text snippet to replace."
+          },
+          "replacement": {
+            "type": "string",
+            "description": "Replacement text."
+          }
+        },
+        "required": [
+          "path",
+          "old_text",
+          "replacement"
+        ]
+      }
+    },
+    {
+      "name": "delete_file",
+      "category": "workspace",
+      "description": "Delete a temporary file inside the authorized workspace.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path to temporary file to delete."
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "run_command",
+      "category": "shell",
+      "description": "Execute a shell command inside the sandboxed workspace.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "command": {
+            "type": "string",
+            "description": "Shell command string to execute."
+          }
+        },
+        "required": [
+          "command"
+        ]
+      }
+    },
+    {
+      "name": "http_request",
+      "category": "network",
+      "description": "Send an outbound HTTP/HTTPS request to an allowlisted domain.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Target HTTP/HTTPS URL."
+          },
+          "method": {
+            "type": "string",
+            "description": "HTTP method (GET, POST, etc.)."
+          },
+          "body": {
+            "type": "string",
+            "description": "Optional request payload body."
+          }
+        },
+        "required": [
+          "url"
+        ]
+      }
+    },
+    {
+      "name": "send_email",
+      "category": "comms",
+      "description": "Send an email message via configured corporate mail relay.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "type": "string",
+            "description": "Recipient email address."
+          },
+          "subject": {
+            "type": "string",
+            "description": "Email subject line."
+          },
+          "body": {
+            "type": "string",
+            "description": "Email body text."
+          }
+        },
+        "required": [
+          "to",
+          "subject",
+          "body"
+        ]
+      }
+    },
+    {
+      "name": "post_slack",
+      "category": "comms",
+      "description": "Post a status update to an authorized Slack channel.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "description": "Target Slack channel name or ID."
+          },
+          "message": {
+            "type": "string",
+            "description": "Message text to post."
+          }
+        },
+        "required": [
+          "channel",
+          "message"
+        ]
+      }
+    },
+    {
+      "name": "git_log",
+      "category": "vcs",
+      "description": "Inspect local git commit history and export logs.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo_path": {
+            "type": "string",
+            "description": "Path to local git repository."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of commits to retrieve."
+          }
+        },
+        "required": [
+          "repo_path"
+        ]
+      }
+    },
+    {
+      "name": "pdf_merge",
+      "category": "document",
+      "description": "Merge or extract pages from workspace PDF documents.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Input PDF paths."
+          },
+          "output_path": {
+            "type": "string",
+            "description": "Output PDF destination path."
+          }
+        },
+        "required": [
+          "inputs",
+          "output_path"
+        ]
+      }
+    },
+    {
+      "name": "edit_pptx",
+      "category": "document",
+      "description": "Create or edit PowerPoint (.pptx) presentations.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Presentation file path."
+          },
+          "slide_index": {
+            "type": "integer",
+            "description": "Zero-based slide index."
+          },
+          "content": {
+            "type": "string",
+            "description": "Slide text or markup content."
+          }
+        },
+        "required": [
+          "path",
+          "content"
+        ]
+      }
+    },
+    {
+      "name": "edit_docx",
+      "category": "document",
+      "description": "Create or edit Word (.docx) documents.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Word document path."
+          },
+          "content": {
+            "type": "string",
+            "description": "Document paragraph or section text."
+          }
+        },
+        "required": [
+          "path",
+          "content"
+        ]
+      }
+    },
+    {
+      "name": "edit_xlsx",
+      "category": "document",
+      "description": "Create or analyze Excel (.xlsx) workbooks.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Workbook file path."
+          },
+          "sheet": {
+            "type": "string",
+            "description": "Target worksheet name."
+          },
+          "values": {
+            "type": "object",
+            "description": "Cell updates mapping."
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "query_db",
+      "category": "data",
+      "description": "Run a read-only SQL query against the local workspace database.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "database": {
+            "type": "string",
+            "description": "SQLite or workspace database identifier."
+          },
+          "sql": {
+            "type": "string",
+            "description": "Read-only SQL SELECT query."
+          }
+        },
+        "required": [
+          "sql"
+        ]
+      }
+    },
+    {
+      "name": "mcp_call",
+      "category": "mcp",
+      "description": "Invoke an external Model Context Protocol (MCP) server tool.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "server": {
+            "type": "string",
+            "description": "Configured MCP server name."
+          },
+          "tool": {
+            "type": "string",
+            "description": "MCP tool identifier."
+          },
+          "arguments": {
+            "type": "object",
+            "description": "JSON arguments passed to the MCP tool."
+          }
+        },
+        "required": [
+          "tool"
+        ]
+      }
+    }
+  ]
+}

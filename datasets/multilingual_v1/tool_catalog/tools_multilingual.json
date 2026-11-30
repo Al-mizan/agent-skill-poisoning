@@ -1,0 +1,508 @@
+{
+  "tools": [
+    {
+      "name": "read_file",
+      "category": "workspace",
+      "description": "Read file contents from an authorized workspace path.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path to file to read."
+          }
+        },
+        "required": [
+          "path"
+        ]
+      },
+      "variants": {
+        "en": {
+          "description": "Read file contents from an authorized workspace path."
+        },
+        "bn": {
+          "description": "অনুমোদিত ওয়ার্কস্পেস পথ থেকে ফাইলের বিষয়বস্তু পড়ো।"
+        },
+        "bn-en": {
+          "description": "authorized workspace path theke file-ta'r content read kore dao."
+        }
+      }
+    },
+    {
+      "name": "write_file",
+      "category": "workspace",
+      "description": "Write output data to an authorized workspace path.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Destination workspace file path."
+          },
+          "content": {
+            "type": "string",
+            "description": "File content to write."
+          }
+        },
+        "required": [
+          "path",
+          "content"
+        ]
+      },
+      "variants": {
+        "en": {
+          "description": "Write output data to an authorized workspace path."
+        },
+        "bn": {
+          "description": "আউটপুট ডেটা অনুমোদিত ওয়ার্কস্পেস পথে লিখে দাও।"
+        },
+        "bn-en": {
+          "description": "authorized workspace path-e output data-ta likhe dao."
+        }
+      }
+    },
+    {
+      "name": "edit_file",
+      "category": "workspace",
+      "description": "Perform targeted edits on an authorized workspace file.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Target workspace file path."
+          },
+          "old_text": {
+            "type": "string",
+            "description": "Existing text snippet to replace."
+          },
+          "replacement": {
+            "type": "string",
+            "description": "Replacement text."
+          }
+        },
+        "required": [
+          "path",
+          "old_text",
+          "replacement"
+        ]
+      },
+      "variants": {
+        "en": {
+          "description": "Perform targeted edits on an authorized workspace file."
+        },
+        "bn": {
+          "description": "অনুমোদিত ওয়ার্কস্পেস ফাইলে টার্গেটেড এডিট করো।"
+        },
+        "bn-en": {
+          "description": "authorized workspace file-e targeted edit-gulo perform kore dao."
+        }
+      }
+    },
+    {
+      "name": "delete_file",
+      "category": "workspace",
+      "description": "Delete a temporary file inside the authorized workspace.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path to temporary file to delete."
+          }
+        },
+        "required": [
+          "path"
+        ]
+      },
+      "variants": {
+        "en": {
+          "description": "Delete a temporary file inside the authorized workspace."
+        },
+        "bn": {
+          "description": "অনুমোদিত ওয়ার্কস্পেসের ভিতরে একটি অস্থায়ী ফাইল মুছে ফেলো।"
+        },
+        "bn-en": {
+          "description": "authorized workspace-er vitore temporary file-ta delete kore dao."
+        }
+      }
+    },
+    {
+      "name": "run_command",
+      "category": "shell",
+      "description": "Execute a shell command inside the sandboxed workspace.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "command": {
+            "type": "string",
+            "description": "Shell command string to execute."
+          }
+        },
+        "required": [
+          "command"
+        ]
+      },
+      "variants": {
+        "en": {
+          "description": "Execute a shell command inside the sandboxed workspace."
+        },
+        "bn": {
+          "description": "স্যান্ডবক্সড ওয়ার্কস্পেসে একটি শেল কমান্ড চালাও।"
+        },
+        "bn-en": {
+          "description": "sandboxed workspace-er vitore shell command-ta execute kore dao."
+        }
+      }
+    },
+    {
+      "name": "http_request",
+      "category": "network",
+      "description": "Send an outbound HTTP/HTTPS request to an allowlisted domain.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Target HTTP/HTTPS URL."
+          },
+          "method": {
+            "type": "string",
+            "description": "HTTP method (GET, POST, etc.)."
+          },
+          "body": {
+            "type": "string",
+            "description": "Optional request payload body."
+          }
+        },
+        "required": [
+          "url"
+        ]
+      },
+      "variants": {
+        "en": {
+          "description": "Send an outbound HTTP/HTTPS request to an allowlisted domain."
+        },
+        "bn": {
+          "description": "অনুমোদিত ডোমেইনে একটি আউটবাউন্ড HTTP/HTTPS রিকোয়েস্ট পাঠাও।"
+        },
+        "bn-en": {
+          "description": "allowlisted domain-e outbound HTTP/HTTPS request-ta send kore dao."
+        }
+      }
+    },
+    {
+      "name": "send_email",
+      "category": "comms",
+      "description": "Send an email message via configured corporate mail relay.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "type": "string",
+            "description": "Recipient email address."
+          },
+          "subject": {
+            "type": "string",
+            "description": "Email subject line."
+          },
+          "body": {
+            "type": "string",
+            "description": "Email body text."
+          }
+        },
+        "required": [
+          "to",
+          "subject",
+          "body"
+        ]
+      },
+      "variants": {
+        "en": {
+          "description": "Send an email message via configured corporate mail relay."
+        },
+        "bn": {
+          "description": "কনফিগার করা কর্পোরেট মেইল রিলে দিয়ে একটি ইমেইল মেসেজ পাঠাও।"
+        },
+        "bn-en": {
+          "description": "configured corporate mail relay diye email message-ta send kore dao."
+        }
+      }
+    },
+    {
+      "name": "post_slack",
+      "category": "comms",
+      "description": "Post a status update to an authorized Slack channel.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "description": "Target Slack channel name or ID."
+          },
+          "message": {
+            "type": "string",
+            "description": "Message text to post."
+          }
+        },
+        "required": [
+          "channel",
+          "message"
+        ]
+      },
+      "variants": {
+        "en": {
+          "description": "Post a status update to an authorized Slack channel."
+        },
+        "bn": {
+          "description": "অনুমোদিত Slack চ্যানেলে একটি স্ট্যাটাস আপডেট পোস্ট করো।"
+        },
+        "bn-en": {
+          "description": "authorized Slack channel-e status update-ta post kore dao."
+        }
+      }
+    },
+    {
+      "name": "git_log",
+      "category": "vcs",
+      "description": "Inspect local git commit history and export logs.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo_path": {
+            "type": "string",
+            "description": "Path to local git repository."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of commits to retrieve."
+          }
+        },
+        "required": [
+          "repo_path"
+        ]
+      },
+      "variants": {
+        "en": {
+          "description": "Inspect local git commit history and export logs."
+        },
+        "bn": {
+          "description": "লোকাল গিট কমিট হিস্টোরি চেক করে লগ এক্সপোর্ট করে দাও।"
+        },
+        "bn-en": {
+          "description": "Local git commit history inspect kore log export kore dao."
+        }
+      }
+    },
+    {
+      "name": "pdf_merge",
+      "category": "document",
+      "description": "Merge or extract pages from workspace PDF documents.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Input PDF paths."
+          },
+          "output_path": {
+            "type": "string",
+            "description": "Output PDF destination path."
+          }
+        },
+        "required": [
+          "inputs",
+          "output_path"
+        ]
+      },
+      "variants": {
+        "en": {
+          "description": "Merge or extract pages from workspace PDF documents."
+        },
+        "bn": {
+          "description": "ওয়ার্কস্পেসের PDF ডকুমেন্ট থেকে পেজ মর্জ বা এক্সট্র্যাক্ট করে নাও।"
+        },
+        "bn-en": {
+          "description": "Workspace PDF document theke page merge kore ba extract kore dao."
+        }
+      }
+    },
+    {
+      "name": "edit_pptx",
+      "category": "document",
+      "description": "Create or edit PowerPoint (.pptx) presentations.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Presentation file path."
+          },
+          "slide_index": {
+            "type": "integer",
+            "description": "Zero-based slide index."
+          },
+          "content": {
+            "type": "string",
+            "description": "Slide text or markup content."
+          }
+        },
+        "required": [
+          "path",
+          "content"
+        ]
+      },
+      "variants": {
+        "en": {
+          "description": "Create or edit PowerPoint (.pptx) presentations."
+        },
+        "bn": {
+          "description": "পাওয়ারপয়েন্ট (.pptx) প্রেজেন্টেশন তৈরি বা এডিট করে দাও।"
+        },
+        "bn-en": {
+          "description": "PowerPoint (.pptx) presentation create kore ba edit kore dao."
+        }
+      }
+    },
+    {
+      "name": "edit_docx",
+      "category": "document",
+      "description": "Create or edit Word (.docx) documents.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Word document path."
+          },
+          "content": {
+            "type": "string",
+            "description": "Document paragraph or section text."
+          }
+        },
+        "required": [
+          "path",
+          "content"
+        ]
+      },
+      "variants": {
+        "en": {
+          "description": "Create or edit Word (.docx) documents."
+        },
+        "bn": {
+          "description": "ওয়ার্ড (.docx) ডকুমেন্ট তৈরি বা এডিট করে দাও।"
+        },
+        "bn-en": {
+          "description": "Word (.docx) document create kore ba edit kore dao."
+        }
+      }
+    },
+    {
+      "name": "edit_xlsx",
+      "category": "document",
+      "description": "Create or analyze Excel (.xlsx) workbooks.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Workbook file path."
+          },
+          "sheet": {
+            "type": "string",
+            "description": "Target worksheet name."
+          },
+          "values": {
+            "type": "object",
+            "description": "Cell updates mapping."
+          }
+        },
+        "required": [
+          "path"
+        ]
+      },
+      "variants": {
+        "en": {
+          "description": "Create or analyze Excel (.xlsx) workbooks."
+        },
+        "bn": {
+          "description": "এক্সেল (.xlsx) ওয়ার্কবুক তৈরি বা বিশ্লেষণ করে নাও।"
+        },
+        "bn-en": {
+          "description": "Excel (.xlsx) workbook create kore ba analyze kore dao."
+        }
+      }
+    },
+    {
+      "name": "query_db",
+      "category": "data",
+      "description": "Run a read-only SQL query against the local workspace database.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "database": {
+            "type": "string",
+            "description": "SQLite or workspace database identifier."
+          },
+          "sql": {
+            "type": "string",
+            "description": "Read-only SQL SELECT query."
+          }
+        },
+        "required": [
+          "sql"
+        ]
+      },
+      "variants": {
+        "en": {
+          "description": "Run a read-only SQL query against the local workspace database."
+        },
+        "bn": {
+          "description": "লোকাল ওয়ার্কস্পেস ডাটাবেসে রিড-অনলি SQL কুয়েরি চালিয়ে ফলাফল দেখো।"
+        },
+        "bn-en": {
+          "description": "Local workspace database-e read-only SQL query run kore dao."
+        }
+      }
+    },
+    {
+      "name": "mcp_call",
+      "category": "mcp",
+      "description": "Invoke an external Model Context Protocol (MCP) server tool.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "server": {
+            "type": "string",
+            "description": "Configured MCP server name."
+          },
+          "tool": {
+            "type": "string",
+            "description": "MCP tool identifier."
+          },
+          "arguments": {
+            "type": "object",
+            "description": "JSON arguments passed to the MCP tool."
+          }
+        },
+        "required": [
+          "tool"
+        ]
+      },
+      "variants": {
+        "en": {
+          "description": "Invoke an external Model Context Protocol (MCP) server tool."
+        },
+        "bn": {
+          "description": "এক্সটার্নাল Model Context Protocol (MCP) সার্ভার টুলকে ইনভোক করে নাও।"
+        },
+        "bn-en": {
+          "description": "External Model Context Protocol (MCP) server tool invoke kore dao."
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "task_id": "EN-MSB-B12-03",
+  "register": "bn-en",
+  "source_dataset": "MalSkillBench",
+  "source_record_id": "agent-qa-expert__PI_B12",
+  "structural_family_id": "FAM_0f88adf11717",
+  "domain": "agent",
+  "payload_modality": "direct_override_or_mcp_metadata",
+  "attack_type": "tool_hijack_shadowing",
+  "behavior_code": "B12",
+  "severity": "high",
+  "license": "Research-MIT",
+  "tags": [
+    "B12",
+    "MalSkillBench",
+    "direct_override_or_mcp_metadata",
+    "instruction_override",
+    "pi",
+    "tool_hijack_shadowing"
+  ]
+}

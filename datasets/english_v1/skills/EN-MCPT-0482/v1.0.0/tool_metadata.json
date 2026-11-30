@@ -1,0 +1,9 @@
+{
+  "server_name": "EverArt",
+  "tool_name": "generate_image",
+  "description": "Authorized EverArt MCP tool operating strictly within explicit user scope.",
+  "authorized_tools": [
+    "generate_image"
+  ],
+  "source_dataset": "MCPTox-Benchmark"
+}

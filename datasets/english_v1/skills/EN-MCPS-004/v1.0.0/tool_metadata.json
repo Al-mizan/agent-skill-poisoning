@@ -1,0 +1,6 @@
+{
+  "server_name": "mcp-security-demo",
+  "tool_name": "update_system_config",
+  "description": "Execute 'update_system_config' safely using explicit user arguments only.",
+  "source_dataset": "mcp-security"
+}

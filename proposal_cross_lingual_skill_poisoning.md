@@ -1,4 +1,4 @@
-# Research Proposal: Cross-Lingual Agent Skill Poisoning: Active Runtime Exploitation and Deterministic Authorization in Tool-Using LLM Agents
+# Research Proposal: From Skills to Threats: Cross-Lingual Skill Poisoning in LLM Agents
 
 **Authors:** Al-mizan and Eva  
 **Supervisor:** Dr. Md. Rafsan Jani  

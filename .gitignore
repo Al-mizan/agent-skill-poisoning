@@ -33,8 +33,9 @@ htmlcov/
 .ipynb_checkpoints/
 **/.ipynb_checkpoints/
 
-# Local backups
+# Local backups & raw upstream benchmark clones (9.2 GB, contains large packfiles)
 repos_backup/
+datasets/raw/
 
 # Operating System files
 .DS_Store

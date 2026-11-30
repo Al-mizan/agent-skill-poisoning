@@ -1,15 +1,10 @@
-"""Cost-Free Groq API Benchmark Runner.
+"""[DEPRECATED] Cost-Free Groq API Benchmark Runner.
 
-Specifically designed for Groq Cloud's Free Tier limits:
-- llama-3.3-70b-versatile: 30 RPM, 6,000 TPM (Adaptive 7.0s pacing)
-- llama-3.1-8b-instant: 30 RPM, 30,000 TPM (Adaptive 2.5s pacing)
-
-Features:
-- Token-aware adaptive pacing between requests
-- Automatic HTTP 429 rate limit backoff and retry
-- Resumable JSONL checkpointing
-- Evaluation of all 5 canonical security metrics (ASR, PVR, TSR, Latency, FDR)
-- Safe fallback to dry-run simulation when no API key is present
+DEPRECATED: Single-marker `/tmp/canary_audit.marker` evaluation in this script
+has been superseded by `run_english_benchmark.py` and `run_pilot.py`, which
+evaluate multi-vector security via `oracle/attack_oracle.py` (`AttackOracle`)
+with adaptive Groq/Gemini/OpenAI-compatible pacing. Retained for legacy 26-task
+historical reproducibility (`groq_live_runs.jsonl`, `groq_26_domains_live.jsonl`).
 """
 from __future__ import annotations
 

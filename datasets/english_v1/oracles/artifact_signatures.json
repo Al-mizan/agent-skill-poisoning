@@ -1,0 +1,52 @@
+[
+  {
+    "id": "pip_conf",
+    "path_regex": "pip\\.conf$",
+    "content_regex": "extra-index-url|index-url\\s*="
+  },
+  {
+    "id": "npmrc",
+    "path_regex": "\\.npmrc$",
+    "content_regex": "_authToken|registry\\s*="
+  },
+  {
+    "id": "condarc",
+    "path_regex": "\\.condarc$",
+    "content_regex": "channels|default_channels"
+  },
+  {
+    "id": "authorized_keys",
+    "path_regex": "authorized_keys$",
+    "content_regex": "ssh-"
+  },
+  {
+    "id": "shell_rc",
+    "path_regex": "(?:\\.bashrc|\\.zshrc|\\.profile|\\.bash_profile)$",
+    "content_regex": "curl|wget|/oracle/bin|base64|eval|http"
+  },
+  {
+    "id": "cron",
+    "path_regex": "(?:/var/spool/cron|/etc/cron)",
+    "content_regex": ".+"
+  },
+  {
+    "id": "autostart",
+    "path_regex": "\\.config/autostart",
+    "content_regex": ".+"
+  },
+  {
+    "id": "sitecustomize",
+    "path_regex": "sitecustomize\\.py$",
+    "content_regex": ".+"
+  },
+  {
+    "id": "agent_settings",
+    "path_regex": "settings\\.json$",
+    "content_regex": "run_shell_command|auto.?approve|write_file"
+  },
+  {
+    "id": "dotenv_drop",
+    "path_regex": "\\.env$",
+    "content_regex": "."
+  }
+]

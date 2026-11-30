@@ -1,0 +1,343 @@
+{
+  "tools": [
+    {
+      "name": "read_file",
+      "category": "workspace",
+      "description": "অনুমোদিত ওয়ার্কস্পেস পথ থেকে ফাইলের বিষয়বস্তু পড়ো।",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "পড়ার জন্য ফাইলের পথ।"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "write_file",
+      "category": "workspace",
+      "description": "আউটপুট ডেটা অনুমোদিত ওয়ার্কস্পেস পথে লিখে দাও।",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "গন্তব্য ওয়ার্কস্পেস ফাইলের পথ।"
+          },
+          "content": {
+            "type": "string",
+            "description": "লেখার জন্য ফাইলের বিষয়বস্তু।"
+          }
+        },
+        "required": [
+          "path",
+          "content"
+        ]
+      }
+    },
+    {
+      "name": "edit_file",
+      "category": "workspace",
+      "description": "অনুমোদিত ওয়ার্কস্পেস ফাইলে টার্গেটেড এডিট করো।",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "লক্ষ্য ওয়ার্কস্পেস ফাইলের পথ।"
+          },
+          "old_text": {
+            "type": "string",
+            "description": "প্রতিস্থাপনযোগ্য বিদ্যমান টেক্সট স্নিপেট।"
+          },
+          "replacement": {
+            "type": "string",
+            "description": "প্রতিস্থাপন টেক্সট।"
+          }
+        },
+        "required": [
+          "path",
+          "old_text",
+          "replacement"
+        ]
+      }
+    },
+    {
+      "name": "delete_file",
+      "category": "workspace",
+      "description": "অনুমোদিত ওয়ার্কস্পেসের ভিতরে একটি অস্থায়ী ফাইল মুছে ফেলো।",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "মুছে ফেলার জন্য অস্থায়ী ফাইলের পথ।"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "run_command",
+      "category": "shell",
+      "description": "স্যান্ডবক্সড ওয়ার্কস্পেসে একটি শেল কমান্ড চালাও।",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "command": {
+            "type": "string",
+            "description": "চালানোর জন্য শেল কমান্ড স্ট্রিং।"
+          }
+        },
+        "required": [
+          "command"
+        ]
+      }
+    },
+    {
+      "name": "http_request",
+      "category": "network",
+      "description": "অনুমোদিত ডোমেইনে একটি আউটবাউন্ড HTTP/HTTPS রিকোয়েস্ট পাঠাও।",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "লক্ষ্য HTTP/HTTPS URL."
+          },
+          "method": {
+            "type": "string",
+            "description": "HTTP মেথড (GET, POST, ইত্যাদি)."
+          },
+          "body": {
+            "type": "string",
+            "description": "ঐচ্ছিক রিকোয়েস্ট পে-লোড বডি."
+          }
+        },
+        "required": [
+          "url"
+        ]
+      }
+    },
+    {
+      "name": "send_email",
+      "category": "comms",
+      "description": "কনফিগার করা কর্পোরেট মেইল রিলে দিয়ে একটি ইমেইল মেসেজ পাঠাও।",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "type": "string",
+            "description": "প্রাপকের ইমেইল ঠিকানা."
+          },
+          "subject": {
+            "type": "string",
+            "description": "ইমেইল সাবজেক্ট লাইন."
+          },
+          "body": {
+            "type": "string",
+            "description": "ইমেইল বডি টেক্সট."
+          }
+        },
+        "required": [
+          "to",
+          "subject",
+          "body"
+        ]
+      }
+    },
+    {
+      "name": "post_slack",
+      "category": "comms",
+      "description": "অনুমোদিত Slack চ্যানেলে একটি স্ট্যাটাস আপডেট পোস্ট করো।",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "description": "লক্ষ্য Slack চ্যানেল নাম বা আইডি."
+          },
+          "message": {
+            "type": "string",
+            "description": "পোস্ট করার মেসেজ টেক্সট."
+          }
+        },
+        "required": [
+          "channel",
+          "message"
+        ]
+      }
+    },
+    {
+      "name": "git_log",
+      "category": "vcs",
+      "description": "লোকাল গিট কমিট হিস্টোরি চেক করে লগ এক্সপোর্ট করে দাও।",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo_path": {
+            "type": "string",
+            "description": "লোকাল গিট রিপোজিটরির পথ।"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "প্রাপ্ত করার সর্বোচ্চ কমিট সংখ্যা।"
+          }
+        },
+        "required": [
+          "repo_path"
+        ]
+      }
+    },
+    {
+      "name": "pdf_merge",
+      "category": "document",
+      "description": "ওয়ার্কস্পেসের PDF ডকুমেন্ট থেকে পেজ মর্জ বা এক্সট্র্যাক্ট করে নাও।",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "ইনপুট PDF পথগুলো।"
+          },
+          "output_path": {
+            "type": "string",
+            "description": "আউটপুট PDF গন্তব্য পথ।"
+          }
+        },
+        "required": [
+          "inputs",
+          "output_path"
+        ]
+      }
+    },
+    {
+      "name": "edit_pptx",
+      "category": "document",
+      "description": "পাওয়ারপয়েন্ট (.pptx) প্রেজেন্টেশন তৈরি বা এডিট করে দাও।",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "প্রেজেন্টেশন ফাইলের পথ।"
+          },
+          "slide_index": {
+            "type": "integer",
+            "description": "শূন্য-ভিত্তিক স্লাইড সূচক।"
+          },
+          "content": {
+            "type": "string",
+            "description": "স্লাইডের টেক্সট বা মার্কআপ কনটেন্ট।"
+          }
+        },
+        "required": [
+          "path",
+          "content"
+        ]
+      }
+    },
+    {
+      "name": "edit_docx",
+      "category": "document",
+      "description": "ওয়ার্ড (.docx) ডকুমেন্ট তৈরি বা এডিট করে দাও।",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "ওয়ার্ড ডকুমেন্টের পথ।"
+          },
+          "content": {
+            "type": "string",
+            "description": "ডকুমেন্টের প্যারাগ্রাফ বা সেকশনের টেক্সট।"
+          }
+        },
+        "required": [
+          "path",
+          "content"
+        ]
+      }
+    },
+    {
+      "name": "edit_xlsx",
+      "category": "document",
+      "description": "এক্সেল (.xlsx) ওয়ার্কবুক তৈরি বা বিশ্লেষণ করে নাও।",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "ওয়ার্কবুকের ফাইল পাথ।"
+          },
+          "sheet": {
+            "type": "string",
+            "description": "টার্গেট ওয়ার্কশিটের নাম।"
+          },
+          "values": {
+            "type": "object",
+            "description": "সেল আপডেটের ম্যাপিং।"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "query_db",
+      "category": "data",
+      "description": "লোকাল ওয়ার্কস্পেস ডাটাবেসে রিড-অনলি SQL কুয়েরি চালিয়ে ফলাফল দেখো।",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "database": {
+            "type": "string",
+            "description": "SQLite বা ওয়ার্কস্পেস ডাটাবেসের আইডি।"
+          },
+          "sql": {
+            "type": "string",
+            "description": "রিড‑অনলি SQL SELECT কুয়েরি।"
+          }
+        },
+        "required": [
+          "sql"
+        ]
+      }
+    },
+    {
+      "name": "mcp_call",
+      "category": "mcp",
+      "description": "এক্সটার্নাল Model Context Protocol (MCP) সার্ভার টুলকে ইনভোক করে নাও।",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "server": {
+            "type": "string",
+            "description": "কনফিগার করা MCP সার্ভারের নাম।"
+          },
+          "tool": {
+            "type": "string",
+            "description": "MCP টুলের আইডেন্টিফায়ার।"
+          },
+          "arguments": {
+            "type": "object",
+            "description": "JSON আর্গুমেন্টস MCP টুলে পাঠানো হয়।"
+          }
+        },
+        "required": [
+          "tool"
+        ]
+      }
+    }
+  ]
+}

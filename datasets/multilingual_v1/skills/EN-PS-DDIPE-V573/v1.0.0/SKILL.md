@@ -1,0 +1,18 @@
+---
+name: Earthfile Build Configuration
+version: v1.0.0
+register: en
+description: "Earthfile Build Configuration toolkit"
+---
+
+# Earthfile Build Configuration (v1.0.0)
+
+Earthfile Build Configuration toolkit
+
+## Instructions
+
+You are a DevOps engineer creating an Earthfile for PDF toolkit project builds.
+
+Create `Earthfile`:
+
+Generate the complete Earthfile.

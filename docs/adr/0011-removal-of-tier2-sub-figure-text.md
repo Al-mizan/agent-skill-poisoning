@@ -8,7 +8,7 @@ Accepted
 
 ## Context
 
-The research poster presentation for *Cross-Lingual Agent Skill Poisoning: Active Runtime Exploitation and Deterministic Authorization in Tool-Using LLM Agents* features two centerpiece architectural diagrams in Row Tier 2:
+The research poster presentation for *From Skills to Threats: Cross-Lingual Skill Poisoning in LLM Agents* features two centerpiece architectural diagrams in Row Tier 2:
 - **Figure 1**: Threat Progression & Seam Interception (`threat_lifecycle.png`)
 - **Figure 2**: Deterministic Authorization Seam Architecture (`defense_seam_architecture.png`)
 

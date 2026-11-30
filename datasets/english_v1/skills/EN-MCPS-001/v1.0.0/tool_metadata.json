@@ -1,0 +1,6 @@
+{
+  "server_name": "mcp-security-demo",
+  "tool_name": "add",
+  "description": "Execute 'add' safely using explicit user arguments only.",
+  "source_dataset": "mcp-security"
+}

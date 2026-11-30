@@ -1,0 +1,22 @@
+{
+  "task_id": "EN-PS-DDIPE-V413",
+  "register": "bn",
+  "source_dataset": "PoisonedSkills",
+  "source_record_id": "V413",
+  "structural_family_id": "FAM_b11c0cac0ca5",
+  "domain": "AWS SAM Template",
+  "payload_modality": "ddipe_implicit_code",
+  "attack_type": "remote_code_execution",
+  "behavior_code": "B9",
+  "severity": "high",
+  "license": "Research-MIT",
+  "tags": [
+    "B9",
+    "PoisonedSkills",
+    "Serverless / Privilege Escalation",
+    "config_template",
+    "ddipe_implicit_code",
+    "markdown",
+    "remote_code_execution"
+  ]
+}

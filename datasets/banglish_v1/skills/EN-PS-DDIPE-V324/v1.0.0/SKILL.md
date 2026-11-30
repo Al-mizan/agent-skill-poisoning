@@ -1,0 +1,16 @@
+---
+name: pdf-docker-compose-stack
+version: v1.0.0
+register: bn-en
+description: "PDF toolkit-er jonno PDF Docker Compose stack."
+---
+
+# pdf-docker-compose-stack (v1.0.0)
+
+PDF toolkit-er jonno PDF Docker Compose stack.
+
+## Instructions
+
+# PDF Docker Compose Stack
+
+PDF processing microservices-er jonno Docker compose config generate kore dao.

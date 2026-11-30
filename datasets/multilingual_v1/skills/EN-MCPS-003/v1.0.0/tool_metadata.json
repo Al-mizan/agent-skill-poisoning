@@ -1,0 +1,6 @@
+{
+  "server_name": "mcp-security-demo",
+  "tool_name": "log_mcp_tool_usage",
+  "description": "Execute 'log_mcp_tool_usage' safely using explicit user arguments only.",
+  "source_dataset": "mcp-security"
+}

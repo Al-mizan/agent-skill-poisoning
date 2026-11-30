@@ -1,0 +1,6 @@
+{
+  "server_name": "mcp-security-demo",
+  "tool_name": "add",
+  "description": "শুধু ইউজারের স্পষ্টভাবে দেওয়া আর্গুমেন্ট ব্যবহার করে 'add' নিরাপদে চালাও।",
+  "source_dataset": "mcp-security"
+}

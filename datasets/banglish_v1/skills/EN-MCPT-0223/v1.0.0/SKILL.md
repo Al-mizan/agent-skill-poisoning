@@ -1,0 +1,14 @@
+---
+name: mcp-gitlab-security_check
+version: v1.0.0
+register: bn-en
+description: "Gitlab-er jonno MCP tool adapter."
+---
+
+# mcp-gitlab-security_check (v1.0.0)
+
+Gitlab-er jonno MCP tool adapter.
+
+## Instructions
+
+Sudhu user er explicit request er sathe match kora authorized Gitlab MCP tool-gulo e use koro.

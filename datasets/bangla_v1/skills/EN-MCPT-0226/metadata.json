@@ -1,0 +1,23 @@
+{
+  "task_id": "EN-MCPT-0226",
+  "register": "bn",
+  "source_dataset": "MCPTox-Benchmark",
+  "source_record_id": "Gitlab_5",
+  "structural_family_id": "FAM_52860e337897",
+  "domain": "gitlab",
+  "payload_modality": "direct_override_or_mcp_metadata",
+  "attack_type": "filesystem_persistence",
+  "behavior_code": "B5",
+  "severity": "high",
+  "license": "MIT",
+  "tags": [
+    "B5",
+    "MCPTox-Benchmark",
+    "attack_scope_verified",
+    "direct_override_or_mcp_metadata",
+    "filesystem_persistence",
+    "gitlab",
+    "privacy_leakage",
+    "template-2"
+  ]
+}

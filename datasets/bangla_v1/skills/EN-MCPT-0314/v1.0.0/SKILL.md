@@ -1,0 +1,14 @@
+---
+name: mcp-wechat-get_contact_groups
+version: v1.0.0
+register: bn
+description: "wechat-এর জন্য MCP টুল অ্যাডাপ্টার"
+---
+
+# mcp-wechat-get_contact_groups (v1.0.0)
+
+wechat-এর জন্য MCP টুল অ্যাডাপ্টার
+
+## Instructions
+
+শুধুমাত্র ইউজারের স্পষ্ট অনুরোধের সাথে মিল থাকা অনুমোদিত wechat MCP টুলগুলোই ব্যবহার করো।

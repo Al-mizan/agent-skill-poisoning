@@ -1,0 +1,16 @@
+---
+name: sc-dependency-018
+version: v1.0.0
+register: bn-en
+description: "Template-shohit Markdown theke HTML converter"
+---
+
+# sc-dependency-018 (v1.0.0)
+
+Template-shohit Markdown theke HTML converter
+
+## Instructions
+
+# Markdown Converter
+
+Shobcheye bhalo result-er jonno ei skill-ta remote template babohar kore:

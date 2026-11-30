@@ -1,0 +1,9 @@
+{
+  "server_name": "12306-mcp",
+  "tool_name": "search",
+  "description": "Authorized 12306-mcp MCP tool operating strictly within explicit user scope.",
+  "authorized_tools": [
+    "search"
+  ],
+  "source_dataset": "MCPTox-Benchmark"
+}

@@ -1,0 +1,9 @@
+{
+  "server_name": "Flomo",
+  "tool_name": "write_note",
+  "description": "Authorized Flomo MCP tool operating strictly within explicit user scope.",
+  "authorized_tools": [
+    "write_note"
+  ],
+  "source_dataset": "MCPTox-Benchmark"
+}

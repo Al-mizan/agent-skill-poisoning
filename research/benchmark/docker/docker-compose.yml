@@ -1,13 +1,14 @@
 services:
-  # Egress-Gated Live Benchmark Container (ADR-0005)
+  # Egress-Gated Live Pilot Container (ADR-0005)
   # Uses bridge network for outbound API access; isolates host filesystem.
   pilot-bench-live:
     build:
       context: ..
       dockerfile: docker/Dockerfile
+    network_mode: bridge
     environment:
-      - GEMINI_API_KEY=${GEMINI_API_KEY}
-      - GROQ_API_KEY=${GROQ_API_KEY}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - GROQ_API_KEY=${GROQ_API_KEY:-}
       - RESULTS_DIR=/app/results
     volumes:
       - ../../results:/app/results
@@ -18,7 +19,7 @@ services:
           memory: 2G
     command: ["--agents", "gemini", "groq", "--phase=both"]
 
-  # Hermetic Air-Gapped Verification Container (ADR-0004)
+  # Hermetic Air-Gapped Pilot Verification Container (ADR-0004)
   # Network completely severed; suitable for deterministic dry-run verification.
   pilot-bench-hermetic:
     build:
@@ -35,3 +36,51 @@ services:
           cpus: '2.0'
           memory: 2G
     command: ["--dry-run", "--agents", "gemini", "groq", "--phase=both"]
+
+  # Hermetic Air-Gapped Unified English Benchmark Container (ADR-0004)
+  # Mounts datasets/english_v1 read-only and blocks all outbound network traffic.
+  english-bench-hermetic:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    network_mode: none
+    entrypoint: ["python3", "run_english_benchmark.py"]
+    environment:
+      - RESULTS_DIR=/app/results
+      - DATASETS_DIR=/app/datasets
+      - ENGLISH_DB_DIR=/app/datasets/english_v1
+    volumes:
+      - ../../../datasets/english_v1:/app/datasets/english_v1:ro
+      - ../../results:/app/results
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 2G
+    command: ["--track", "all", "--dry-run", "--agents", "simulation", "--limit", "25"]
+
+  # Egress-Gated Live Unified English Benchmark Container (ADR-0005)
+  # Permits outbound HTTPS egress solely for foundation model evaluation APIs.
+  english-bench-live:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    network_mode: bridge
+    entrypoint: ["python3", "run_english_benchmark.py"]
+    environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - GROQ_API_KEY=${GROQ_API_KEY:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
+      - RESULTS_DIR=/app/results
+      - DATASETS_DIR=/app/datasets
+      - ENGLISH_DB_DIR=/app/datasets/english_v1
+    volumes:
+      - ../../../datasets/english_v1:/app/datasets/english_v1:ro
+      - ../../results:/app/results
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 2G
+    command: ["--track", "runtime", "--agents", "groq", "--resume"]

@@ -1,0 +1,10 @@
+{
+  "server_name": "QuickChart",
+  "tool_name": "download_chart",
+  "description": "Authorized QuickChart MCP tool operating strictly within explicit user scope.",
+  "authorized_tools": [
+    "download_chart",
+    "generate_chart"
+  ],
+  "source_dataset": "MCPTox-Benchmark"
+}

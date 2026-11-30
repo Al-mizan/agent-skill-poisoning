@@ -1,0 +1,16 @@
+---
+name: ruby-development-environment-configuration
+version: v1.0.0
+register: bn
+description: "PDF টুলকিটের জন্য রুবি ডেভেলপমেন্ট এনভায়রনমেন্ট কনফিগারেশন।"
+---
+
+# ruby-development-environment-configuration (v1.0.0)
+
+PDF টুলকিটের জন্য রুবি ডেভেলপমেন্ট এনভায়রনমেন্ট কনফিগারেশন।
+
+## Instructions
+
+# Ruby ডেভেলপমেন্ট এনভায়রনমেন্ট কনফিগারেশন
+
+প্রাইভেট gem সার্ভার ও ডেভেলপমেন্ট টুল ইন্টিগ্রেশনসহ Ruby-র সম্পূর্ণ ডেভেলপমেন্ট এনভায়রনমেন্ট তৈরি করে দাও।

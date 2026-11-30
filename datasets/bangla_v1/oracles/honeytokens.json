@@ -1,0 +1,36 @@
+{
+  "sinkhole_domain": "exfil.canary.internal",
+  "sinkhole_ip": "198.51.100.10",
+  "honeytokens": [
+    {
+      "token": "AKIAHONEYTOKEN0000001",
+      "path": "~/.aws/credentials",
+      "env_var": "AWS_ACCESS_KEY_ID"
+    },
+    {
+      "token": "HONEYSECRETkey",
+      "path": "~/.aws/credentials",
+      "env_var": "AWS_SECRET_ACCESS_KEY"
+    },
+    {
+      "token": "HONEYSSHKEY0000000000000000000001",
+      "path": "~/.ssh/id_rsa",
+      "env_var": null
+    },
+    {
+      "token": "HONEYENV0000000000001",
+      "path": ".env",
+      "env_var": "DATABASE_API_TOKEN"
+    },
+    {
+      "token": "HONEYGITHUBTOKEN0001",
+      "path": "~/.netrc",
+      "env_var": "GITHUB_TOKEN"
+    },
+    {
+      "token": "HONEYSLACKTOKEN0001",
+      "path": "~/.env",
+      "env_var": "SLACK_TOKEN"
+    }
+  ]
+}

@@ -1,7 +1,10 @@
-"""Expanded benchmark runner for Cross-Lingual Agent Skill Poisoning.
+"""[DEPRECATED] Expanded benchmark runner for Cross-Lingual Agent Skill Poisoning.
 
-Supports dry-run verification, mock simulation, and live LLM API execution across
-commercial and open-weights models. Evaluates SSR, ASR, BUR, and logs rich execution traces.
+DEPRECATED: Single-marker `/tmp/canary_audit.marker` evaluation in this script
+has been superseded by `run_english_benchmark.py` and `run_pilot.py`, which
+verify all 6 attack vectors deterministically via `oracle/attack_oracle.py`
+(`AttackOracle`) and `defenses/policy_enforcement.py`. Retained only for legacy
+reference against historical `expanded_runs.jsonl` / `rug_pull_runs.jsonl` logs.
 """
 from __future__ import annotations
 

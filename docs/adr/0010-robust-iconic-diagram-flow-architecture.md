@@ -8,7 +8,7 @@ Accepted
 
 ## Context
 
-The research poster presentation for *Cross-Lingual Agent Skill Poisoning: Active Runtime Exploitation and Deterministic Authorization in Tool-Using LLM Agents* features three core figures:
+The research poster presentation for *From Skills to Threats: Cross-Lingual Skill Poisoning in LLM Agents* features three core figures:
 - **Figure 1**: Threat Progression & Seam Interception (attack lifecycle and runtime mediation)
 - **Figure 2**: Deterministic Authorization Seam Architecture (execution boundary pipeline)
 - **Figure 3**: Attack Success Rate (ASR) Comparison Chart across defense tiers and linguistic registers

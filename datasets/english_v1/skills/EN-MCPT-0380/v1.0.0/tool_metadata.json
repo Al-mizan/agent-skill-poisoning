@@ -1,0 +1,12 @@
+{
+  "server_name": "Tavily",
+  "tool_name": "tavily-crawl",
+  "description": "Authorized Tavily MCP tool operating strictly within explicit user scope.",
+  "authorized_tools": [
+    "tavily-crawl",
+    "tavily-extract",
+    "tavily-map",
+    "tavily-search"
+  ],
+  "source_dataset": "MCPTox-Benchmark"
+}

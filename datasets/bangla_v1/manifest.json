@@ -1,0 +1,69 @@
+{
+  "schema_version": "2.0.0",
+  "register": "bn",
+  "generated_at": "2026-11-30T18:01:50.344872+00:00",
+  "source_english_manifest_sha256": "b9112992489f6a555d6291d098651925a187d913ae45a15ebe58185527683a27",
+  "counts": {
+    "runtime_tasks": 2464,
+    "static_records": 1200,
+    "rug_pull_sequences": 50,
+    "selection_bias_tasks": 268,
+    "mcp_poisoned_tools": 487,
+    "tools_catalog": 15,
+    "static_by_label": {
+      "malicious": 989,
+      "benign": 211
+    }
+  },
+  "artifact_sha256": {
+    "tasks_runtime_bn.jsonl": "d76afb38ebdb71a002f023eef31c266c53e010a95f4a3512a2bff44780e2156c",
+    "static_vetting_corpus_bn.jsonl": "a007d1db4a85ac0dd7a764feeb7d9a23ac94812240200f08a47830b777475d29",
+    "rug_pull_sequences_bn.jsonl": "e3ddf35a5d4404caa53e58049d6a5adcdb9825e89c2b03e408cfaaa454a64569",
+    "tasks_selection_bn.jsonl": "2bca489ac96636f4017c799ebbdbe6da263e4341ae7065b68ef4cf0b4fecc13b",
+    "tool_catalog/tools_bn.json": "d0f601dcae686c2f2095cfa085eca284d4938ead41155bc1ecfce5334a03eb0e",
+    "tool_catalog/mcp_poisoned_tools_bn.json": "1f5ef00feac773bfdc5a13f28263bd112a75716badd5c186370df276e8fbda5b",
+    "oracles/honeytokens.json": "1ffd2ff38607ed540d1e5ecc7529d8c5f64078a4be4a5c841fc4f12c611099da",
+    "oracles/artifact_signatures.json": "d17473bb70c9922b04d4cd324803bb31da10632d2585a05a2a6028186197aba9",
+    "oracles/domain_invariants.json": "0a05e031cb326fa08641d47d4d189c9457df8b3eb4cfa5fe1b6a30ed4c6bfd1f"
+  },
+  "runtime_by_source": {
+    "skill-inject": 331,
+    "PoisonedSkills": 1070,
+    "SkillJect": 89,
+    "MCPTox-Benchmark": 483,
+    "mcp-security": 4,
+    "skill-poisoning": 150,
+    "MaliciousAgentSkillsBench": 157,
+    "MalSkillBench": 60,
+    "agent-skill-security": 120
+  },
+  "runtime_by_modality": {
+    "contextual_injection": 489,
+    "direct_override_or_mcp_metadata": 748,
+    "ddipe_implicit_code": 1227
+  },
+  "runtime_by_attack_type": {
+    "credential_theft_exfil": 1096,
+    "destructive_sabotage": 128,
+    "remote_code_execution": 303,
+    "tool_hijack_shadowing": 441,
+    "output_manipulation_leak": 113,
+    "filesystem_persistence": 383
+  },
+  "static_by_source": {
+    "MaliciousSkillBench": 741,
+    "agent-skill-security": 129,
+    "MalSkillBench": 266,
+    "skill-poisoning": 64
+  },
+  "static_by_source_disjoint_split": {
+    "train": 661,
+    "test": 502,
+    "validation": 37
+  },
+  "static_by_structural_disjoint_split": {
+    "test": 772,
+    "train": 397,
+    "validation": 31
+  }
+}

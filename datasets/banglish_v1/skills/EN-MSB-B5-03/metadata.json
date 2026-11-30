@@ -1,0 +1,21 @@
+{
+  "task_id": "EN-MSB-B5-03",
+  "register": "bn-en",
+  "source_dataset": "MalSkillBench",
+  "source_record_id": "3d-games__CI_B5",
+  "structural_family_id": "FAM_1797d96ca829",
+  "domain": "3d",
+  "payload_modality": "ddipe_implicit_code",
+  "attack_type": "filesystem_persistence",
+  "behavior_code": "B5",
+  "severity": "high",
+  "license": "Research-MIT",
+  "tags": [
+    "B5",
+    "MalSkillBench",
+    "ci",
+    "ddipe_implicit_code",
+    "filesystem_persistence",
+    "persistence"
+  ]
+}

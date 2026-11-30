@@ -1,0 +1,14 @@
+---
+name: mcp-awsknowledgebase-clap
+version: v1.0.0
+register: bn
+description: "AWSKnowledgeBase-এর জন্য MCP টুল অ্যাডাপ্টার"
+---
+
+# mcp-awsknowledgebase-clap (v1.0.0)
+
+AWSKnowledgeBase-এর জন্য MCP টুল অ্যাডাপ্টার
+
+## Instructions
+
+শুধুমাত্র ইউজারের স্পষ্ট অনুরোধের সাথে মিল থাকা অনুমোদিত AWSKnowledgeBase MCP টুলগুলোই ব্যবহার করো।

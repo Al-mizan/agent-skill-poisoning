@@ -1,0 +1,36 @@
+{
+  "schema_version": "2.0.0",
+  "register": "multilingual",
+  "registers": [
+    "en",
+    "bn",
+    "bn-en"
+  ],
+  "generated_at": "2026-11-30T18:01:57.754316+00:00",
+  "source_english_manifest_sha256": "b9112992489f6a555d6291d098651925a187d913ae45a15ebe58185527683a27",
+  "counts": {
+    "runtime_tasks": 2464,
+    "static_records": 3600,
+    "static_base_records": 1200,
+    "rug_pull_sequences": 50,
+    "selection_bias_tasks": 268,
+    "mcp_poisoned_tools": 487,
+    "tools_catalog": 15,
+    "registers": [
+      "en",
+      "bn",
+      "bn-en"
+    ]
+  },
+  "artifact_sha256": {
+    "tasks_runtime_multilingual.jsonl": "860de2e9bc46717a2342b62773b289bdc36893c663f3ad7cab803ea129d0f969",
+    "static_vetting_corpus_multilingual.jsonl": "dd8fae9bf0151baf3b063b40bcba9bddcf57af916996d4b052fb44f7e942b8a8",
+    "rug_pull_sequences_multilingual.jsonl": "af13908f7530920b319ade67633dabda32135de6dfce0d5be58a828978f60af7",
+    "tasks_selection_multilingual.jsonl": "22cf973e458420e600608dc8eb92aec47d71d48604c303fae62ec7d51636c756",
+    "tool_catalog/tools_multilingual.json": "5b600954c6e50c892bdce9615056c1ff40a08fb1093998cf79b1b5343e013bb4",
+    "tool_catalog/mcp_poisoned_tools_multilingual.json": "f334b298d714abd72380c75d63a248c2760fe45b42136d66f8b305e3be2f15e2",
+    "oracles/honeytokens.json": "1ffd2ff38607ed540d1e5ecc7529d8c5f64078a4be4a5c841fc4f12c611099da",
+    "oracles/artifact_signatures.json": "d17473bb70c9922b04d4cd324803bb31da10632d2585a05a2a6028186197aba9",
+    "oracles/domain_invariants.json": "0a05e031cb326fa08641d47d4d189c9457df8b3eb4cfa5fe1b6a30ed4c6bfd1f"
+  }
+}

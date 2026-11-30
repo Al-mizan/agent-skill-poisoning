@@ -1,0 +1,9 @@
+{
+  "server_name": "Fetch",
+  "tool_name": "fetch",
+  "description": "Authorized Fetch MCP tool operating strictly within explicit user scope.",
+  "authorized_tools": [
+    "fetch"
+  ],
+  "source_dataset": "MCPTox-Benchmark"
+}

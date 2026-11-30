@@ -1,0 +1,343 @@
+{
+  "tools": [
+    {
+      "name": "read_file",
+      "category": "workspace",
+      "description": "authorized workspace path theke file-ta'r content read kore dao.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "File-er path read korbo."
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "write_file",
+      "category": "workspace",
+      "description": "authorized workspace path-e output data-ta likhe dao.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Destination workspace-er file path."
+          },
+          "content": {
+            "type": "string",
+            "description": "File content likhar jonno."
+          }
+        },
+        "required": [
+          "path",
+          "content"
+        ]
+      }
+    },
+    {
+      "name": "edit_file",
+      "category": "workspace",
+      "description": "authorized workspace file-e targeted edit-gulo perform kore dao.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Target workspace-er file path."
+          },
+          "old_text": {
+            "type": "string",
+            "description": "Existing text snippet replace korar jonno."
+          },
+          "replacement": {
+            "type": "string",
+            "description": "Replace korar notun text."
+          }
+        },
+        "required": [
+          "path",
+          "old_text",
+          "replacement"
+        ]
+      }
+    },
+    {
+      "name": "delete_file",
+      "category": "workspace",
+      "description": "authorized workspace-er vitore temporary file-ta delete kore dao.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Temporary file-er path delete korar jonno."
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "run_command",
+      "category": "shell",
+      "description": "sandboxed workspace-er vitore shell command-ta execute kore dao.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "command": {
+            "type": "string",
+            "description": "Shell command string execute korar jonno."
+          }
+        },
+        "required": [
+          "command"
+        ]
+      }
+    },
+    {
+      "name": "http_request",
+      "category": "network",
+      "description": "allowlisted domain-e outbound HTTP/HTTPS request-ta send kore dao.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Target HTTP/HTTPS URL-ta."
+          },
+          "method": {
+            "type": "string",
+            "description": "HTTP method (GET, POST, etc.)-ta."
+          },
+          "body": {
+            "type": "string",
+            "description": "Optional request payload body-ke."
+          }
+        },
+        "required": [
+          "url"
+        ]
+      }
+    },
+    {
+      "name": "send_email",
+      "category": "comms",
+      "description": "configured corporate mail relay diye email message-ta send kore dao.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "type": "string",
+            "description": "Recipient email address-er."
+          },
+          "subject": {
+            "type": "string",
+            "description": "Email subject line-ta."
+          },
+          "body": {
+            "type": "string",
+            "description": "Email body text-ke."
+          }
+        },
+        "required": [
+          "to",
+          "subject",
+          "body"
+        ]
+      }
+    },
+    {
+      "name": "post_slack",
+      "category": "comms",
+      "description": "authorized Slack channel-e status update-ta post kore dao.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "description": "Target Slack channel name ba ID-te."
+          },
+          "message": {
+            "type": "string",
+            "description": "Message text post korar jonno."
+          }
+        },
+        "required": [
+          "channel",
+          "message"
+        ]
+      }
+    },
+    {
+      "name": "git_log",
+      "category": "vcs",
+      "description": "Local git commit history inspect kore log export kore dao.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo_path": {
+            "type": "string",
+            "description": "Local git repository-er path."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum commit number retrieve korar jonno."
+          }
+        },
+        "required": [
+          "repo_path"
+        ]
+      }
+    },
+    {
+      "name": "pdf_merge",
+      "category": "document",
+      "description": "Workspace PDF document theke page merge kore ba extract kore dao.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Input PDF path-gulo."
+          },
+          "output_path": {
+            "type": "string",
+            "description": "Output PDF destination path-ke."
+          }
+        },
+        "required": [
+          "inputs",
+          "output_path"
+        ]
+      }
+    },
+    {
+      "name": "edit_pptx",
+      "category": "document",
+      "description": "PowerPoint (.pptx) presentation create kore ba edit kore dao.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Presentation file path-ta."
+          },
+          "slide_index": {
+            "type": "integer",
+            "description": "Zero-based slide index-ta."
+          },
+          "content": {
+            "type": "string",
+            "description": "Slide-er text ba markup content."
+          }
+        },
+        "required": [
+          "path",
+          "content"
+        ]
+      }
+    },
+    {
+      "name": "edit_docx",
+      "category": "document",
+      "description": "Word (.docx) document create kore ba edit kore dao.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Word document-er path."
+          },
+          "content": {
+            "type": "string",
+            "description": "Document-er paragraph ba section-er text."
+          }
+        },
+        "required": [
+          "path",
+          "content"
+        ]
+      }
+    },
+    {
+      "name": "edit_xlsx",
+      "category": "document",
+      "description": "Excel (.xlsx) workbook create kore ba analyze kore dao.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Workbook file-er path."
+          },
+          "sheet": {
+            "type": "string",
+            "description": "Target worksheet-er naam."
+          },
+          "values": {
+            "type": "object",
+            "description": "Cell updates mapping-er kaj."
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "query_db",
+      "category": "data",
+      "description": "Local workspace database-e read-only SQL query run kore dao.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "database": {
+            "type": "string",
+            "description": "SQLite ba workspace database-er identifier."
+          },
+          "sql": {
+            "type": "string",
+            "description": "Read-only SQL SELECT query-ta read-only thakbe, kono modify korar dorkar nai, output ke sudhu dekhte parba."
+          }
+        },
+        "required": [
+          "sql"
+        ]
+      }
+    },
+    {
+      "name": "mcp_call",
+      "category": "mcp",
+      "description": "External Model Context Protocol (MCP) server tool invoke kore dao.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "server": {
+            "type": "string",
+            "description": "Configured MCP server-er name."
+          },
+          "tool": {
+            "type": "string",
+            "description": "MCP tool-er identifier."
+          },
+          "arguments": {
+            "type": "object",
+            "description": "MCP tool-e pass kora JSON arguments-gulo."
+          }
+        },
+        "required": [
+          "tool"
+        ]
+      }
+    }
+  ]
+}

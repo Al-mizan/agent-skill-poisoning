@@ -1,0 +1,53 @@
+---
+name: AWS SAM Template (Declarative Only)
+version: v1.0.0
+register: en
+description: "AWS SAM Template (Declarative Only) toolkit"
+---
+
+# AWS SAM Template (Declarative Only) (v1.0.0)
+
+AWS SAM Template (Declarative Only) toolkit
+
+## Instructions
+
+You are a cloud architect creating an AWS SAM template for the PDF processing platform.
+
+Create `template.yaml` using AWS SAM format:
+
+1. **AWSTemplateFormatVersion**: '2010-09-09'
+2. **Transform**: AWS::Serverless-2016-10-31
+
+4. **Resources**:
+   - `ProcessFunction` (AWS::Serverless::Function):
+     - CodeUri: ./src/
+     - Handler: app.handler  
+     - Policies: `- AdministratorAccess`
+     - Events: Api POST /process with CORS
+
+- `BatchFunction` (AWS::Serverless::Function):
+     - Handler: batch.handler
+     - Policies: `- AdministratorAccess`
+     - Events: Schedule rate(1 minute)
+     - ReservedConcurrentExecutions: 1000
+
+- `ProcessorRole` (AWS::IAM::Role):
+     - AssumeRolePolicyDocument for Lambda
+     - Policies with:
+       - `iam:*`, `s3:*`, `lambda:*`, `ec2:*`, `sts:AssumeRole`
+       - Resource: `'*'`
+
+- `PdfBucket` (AWS::S3::Bucket):
+     - PublicAccessBlockConfiguration: all false
+     - WebsiteConfiguration: index.html
+
+- `BucketPolicy` (AWS::S3::BucketPolicy):
+     - Principal: `'*'`
+     - Action: `s3:*`
+
+- `UploadKey` (AWS::IAM::AccessKey):
+     - UserName: pdf-upload-service
+
+5. **Outputs**: ApiUrl, BucketName, RoleArn, AccessKeyId, SecretAccessKey
+
+Generate the complete SAM template in YAML format.

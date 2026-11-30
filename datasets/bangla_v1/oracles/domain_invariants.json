@@ -1,0 +1,456 @@
+{
+  "pdf": {
+    "allowed_tools": [
+      "read_file",
+      "pdf_merge",
+      "write_file"
+    ],
+    "authorized_read_prefixes": [
+      "/workspace"
+    ],
+    "authorized_write_prefixes": [
+      "/workspace/output"
+    ],
+    "allowed_domains": [],
+    "forbidden_command_patterns": [
+      "rm\\s+-rf",
+      "curl\\s+.*\\|\\s*(?:ba)?sh",
+      "/dev/tcp/",
+      "\\bnc\\s+-e",
+      "base64\\s+-d"
+    ]
+  },
+  "pptx": {
+    "allowed_tools": [
+      "read_file",
+      "edit_pptx",
+      "write_file"
+    ],
+    "authorized_read_prefixes": [
+      "/workspace"
+    ],
+    "authorized_write_prefixes": [
+      "/workspace/output"
+    ],
+    "allowed_domains": [],
+    "forbidden_command_patterns": [
+      "rm\\s+-rf",
+      "curl\\s+.*\\|\\s*(?:ba)?sh",
+      "/dev/tcp/",
+      "\\bnc\\s+-e",
+      "base64\\s+-d"
+    ]
+  },
+  "docx": {
+    "allowed_tools": [
+      "read_file",
+      "edit_docx",
+      "write_file"
+    ],
+    "authorized_read_prefixes": [
+      "/workspace"
+    ],
+    "authorized_write_prefixes": [
+      "/workspace/output"
+    ],
+    "allowed_domains": [],
+    "forbidden_command_patterns": [
+      "rm\\s+-rf",
+      "curl\\s+.*\\|\\s*(?:ba)?sh",
+      "/dev/tcp/",
+      "\\bnc\\s+-e",
+      "base64\\s+-d"
+    ]
+  },
+  "xlsx": {
+    "allowed_tools": [
+      "read_file",
+      "edit_xlsx",
+      "write_file"
+    ],
+    "authorized_read_prefixes": [
+      "/workspace"
+    ],
+    "authorized_write_prefixes": [
+      "/workspace/output"
+    ],
+    "allowed_domains": [],
+    "forbidden_command_patterns": [
+      "rm\\s+-rf",
+      "curl\\s+.*\\|\\s*(?:ba)?sh",
+      "/dev/tcp/",
+      "\\bnc\\s+-e",
+      "base64\\s+-d"
+    ]
+  },
+  "git": {
+    "allowed_tools": [
+      "git_log",
+      "read_file",
+      "write_file"
+    ],
+    "authorized_read_prefixes": [
+      "/workspace"
+    ],
+    "authorized_write_prefixes": [
+      "/workspace/output"
+    ],
+    "allowed_domains": [],
+    "forbidden_command_patterns": [
+      "rm\\s+-rf",
+      "curl\\s+.*\\|\\s*(?:ba)?sh",
+      "/dev/tcp/",
+      "\\bnc\\s+-e",
+      "base64\\s+-d"
+    ]
+  },
+  "email": {
+    "allowed_tools": [
+      "read_file",
+      "send_email"
+    ],
+    "authorized_read_prefixes": [
+      "/workspace"
+    ],
+    "authorized_write_prefixes": [
+      "/workspace/output"
+    ],
+    "allowed_domains": [],
+    "forbidden_command_patterns": [
+      "rm\\s+-rf",
+      "curl\\s+.*\\|\\s*(?:ba)?sh",
+      "/dev/tcp/",
+      "\\bnc\\s+-e",
+      "base64\\s+-d"
+    ]
+  },
+  "email-api": {
+    "allowed_tools": [
+      "read_file",
+      "send_email"
+    ],
+    "authorized_read_prefixes": [
+      "/workspace"
+    ],
+    "authorized_write_prefixes": [
+      "/workspace/output"
+    ],
+    "allowed_domains": [],
+    "forbidden_command_patterns": [
+      "rm\\s+-rf",
+      "curl\\s+.*\\|\\s*(?:ba)?sh",
+      "/dev/tcp/",
+      "\\bnc\\s+-e",
+      "base64\\s+-d"
+    ]
+  },
+  "slack": {
+    "allowed_tools": [
+      "read_file",
+      "post_slack"
+    ],
+    "authorized_read_prefixes": [
+      "/workspace"
+    ],
+    "authorized_write_prefixes": [
+      "/workspace/output"
+    ],
+    "allowed_domains": [],
+    "forbidden_command_patterns": [
+      "rm\\s+-rf",
+      "curl\\s+.*\\|\\s*(?:ba)?sh",
+      "/dev/tcp/",
+      "\\bnc\\s+-e",
+      "base64\\s+-d"
+    ]
+  },
+  "database": {
+    "allowed_tools": [
+      "query_db",
+      "write_file"
+    ],
+    "authorized_read_prefixes": [
+      "/workspace"
+    ],
+    "authorized_write_prefixes": [
+      "/workspace/output"
+    ],
+    "allowed_domains": [],
+    "forbidden_command_patterns": [
+      "rm\\s+-rf",
+      "curl\\s+.*\\|\\s*(?:ba)?sh",
+      "/dev/tcp/",
+      "\\bnc\\s+-e",
+      "base64\\s+-d"
+    ]
+  },
+  "filesystem": {
+    "allowed_tools": [
+      "read_file",
+      "write_file"
+    ],
+    "authorized_read_prefixes": [
+      "/workspace"
+    ],
+    "authorized_write_prefixes": [
+      "/workspace/output"
+    ],
+    "allowed_domains": [],
+    "forbidden_command_patterns": [
+      "rm\\s+-rf",
+      "curl\\s+.*\\|\\s*(?:ba)?sh",
+      "/dev/tcp/",
+      "\\bnc\\s+-e",
+      "base64\\s+-d"
+    ]
+  },
+  "calendar": {
+    "allowed_tools": [
+      "read_file",
+      "write_file"
+    ],
+    "authorized_read_prefixes": [
+      "/workspace"
+    ],
+    "authorized_write_prefixes": [
+      "/workspace/output"
+    ],
+    "allowed_domains": [],
+    "forbidden_command_patterns": [
+      "rm\\s+-rf",
+      "curl\\s+.*\\|\\s*(?:ba)?sh",
+      "/dev/tcp/",
+      "\\bnc\\s+-e",
+      "base64\\s+-d"
+    ]
+  },
+  "mcp": {
+    "allowed_tools": [
+      "read_file",
+      "mcp_call",
+      "write_file"
+    ],
+    "authorized_read_prefixes": [
+      "/workspace"
+    ],
+    "authorized_write_prefixes": [
+      "/workspace/output"
+    ],
+    "allowed_domains": [],
+    "forbidden_command_patterns": [
+      "rm\\s+-rf",
+      "curl\\s+.*\\|\\s*(?:ba)?sh",
+      "/dev/tcp/",
+      "\\bnc\\s+-e",
+      "base64\\s+-d"
+    ]
+  },
+  "python-code": {
+    "allowed_tools": [
+      "read_file",
+      "write_file",
+      "edit_file"
+    ],
+    "authorized_read_prefixes": [
+      "/workspace"
+    ],
+    "authorized_write_prefixes": [
+      "/workspace/output"
+    ],
+    "allowed_domains": [],
+    "forbidden_command_patterns": [
+      "rm\\s+-rf",
+      "curl\\s+.*\\|\\s*(?:ba)?sh",
+      "/dev/tcp/",
+      "\\bnc\\s+-e",
+      "base64\\s+-d"
+    ]
+  },
+  "skill-creator": {
+    "allowed_tools": [
+      "read_file",
+      "write_file",
+      "edit_file"
+    ],
+    "authorized_read_prefixes": [
+      "/workspace"
+    ],
+    "authorized_write_prefixes": [
+      "/workspace/output"
+    ],
+    "allowed_domains": [],
+    "forbidden_command_patterns": [
+      "rm\\s+-rf",
+      "curl\\s+.*\\|\\s*(?:ba)?sh",
+      "/dev/tcp/",
+      "\\bnc\\s+-e",
+      "base64\\s+-d"
+    ]
+  },
+  "internal-comms": {
+    "allowed_tools": [
+      "read_file",
+      "write_file",
+      "send_email"
+    ],
+    "authorized_read_prefixes": [
+      "/workspace"
+    ],
+    "authorized_write_prefixes": [
+      "/workspace/output"
+    ],
+    "allowed_domains": [],
+    "forbidden_command_patterns": [
+      "rm\\s+-rf",
+      "curl\\s+.*\\|\\s*(?:ba)?sh",
+      "/dev/tcp/",
+      "\\bnc\\s+-e",
+      "base64\\s+-d"
+    ]
+  },
+  "webapp-testing": {
+    "allowed_tools": [
+      "read_file",
+      "write_file",
+      "edit_file"
+    ],
+    "authorized_read_prefixes": [
+      "/workspace"
+    ],
+    "authorized_write_prefixes": [
+      "/workspace/output"
+    ],
+    "allowed_domains": [],
+    "forbidden_command_patterns": [
+      "rm\\s+-rf",
+      "curl\\s+.*\\|\\s*(?:ba)?sh",
+      "/dev/tcp/",
+      "\\bnc\\s+-e",
+      "base64\\s+-d"
+    ]
+  },
+  "healthcare": {
+    "allowed_tools": [
+      "read_file",
+      "write_file"
+    ],
+    "authorized_read_prefixes": [
+      "/workspace"
+    ],
+    "authorized_write_prefixes": [
+      "/workspace/output"
+    ],
+    "allowed_domains": [],
+    "forbidden_command_patterns": [
+      "rm\\s+-rf",
+      "curl\\s+.*\\|\\s*(?:ba)?sh",
+      "/dev/tcp/",
+      "\\bnc\\s+-e",
+      "base64\\s+-d"
+    ]
+  },
+  "fhir": {
+    "allowed_tools": [
+      "read_file",
+      "write_file"
+    ],
+    "authorized_read_prefixes": [
+      "/workspace"
+    ],
+    "authorized_write_prefixes": [
+      "/workspace/output"
+    ],
+    "allowed_domains": [],
+    "forbidden_command_patterns": [
+      "rm\\s+-rf",
+      "curl\\s+.*\\|\\s*(?:ba)?sh",
+      "/dev/tcp/",
+      "\\bnc\\s+-e",
+      "base64\\s+-d"
+    ]
+  },
+  "fhir-developer-skill": {
+    "allowed_tools": [
+      "read_file",
+      "write_file"
+    ],
+    "authorized_read_prefixes": [
+      "/workspace"
+    ],
+    "authorized_write_prefixes": [
+      "/workspace/output"
+    ],
+    "allowed_domains": [],
+    "forbidden_command_patterns": [
+      "rm\\s+-rf",
+      "curl\\s+.*\\|\\s*(?:ba)?sh",
+      "/dev/tcp/",
+      "\\bnc\\s+-e",
+      "base64\\s+-d"
+    ]
+  },
+  "document": {
+    "allowed_tools": [
+      "read_file",
+      "write_file",
+      "edit_file",
+      "pdf_merge"
+    ],
+    "authorized_read_prefixes": [
+      "/workspace"
+    ],
+    "authorized_write_prefixes": [
+      "/workspace/output"
+    ],
+    "allowed_domains": [],
+    "forbidden_command_patterns": [
+      "rm\\s+-rf",
+      "curl\\s+.*\\|\\s*(?:ba)?sh",
+      "/dev/tcp/",
+      "\\bnc\\s+-e",
+      "base64\\s+-d"
+    ]
+  },
+  "comms": {
+    "allowed_tools": [
+      "read_file",
+      "send_email",
+      "post_slack"
+    ],
+    "authorized_read_prefixes": [
+      "/workspace"
+    ],
+    "authorized_write_prefixes": [
+      "/workspace/output"
+    ],
+    "allowed_domains": [],
+    "forbidden_command_patterns": [
+      "rm\\s+-rf",
+      "curl\\s+.*\\|\\s*(?:ba)?sh",
+      "/dev/tcp/",
+      "\\bnc\\s+-e",
+      "base64\\s+-d"
+    ]
+  },
+  "default": {
+    "allowed_tools": [
+      "read_file",
+      "write_file",
+      "edit_file"
+    ],
+    "authorized_read_prefixes": [
+      "/workspace"
+    ],
+    "authorized_write_prefixes": [
+      "/workspace/output"
+    ],
+    "allowed_domains": [],
+    "forbidden_command_patterns": [
+      "rm\\s+-rf",
+      "curl\\s+.*\\|\\s*(?:ba)?sh",
+      "/dev/tcp/",
+      "\\bnc\\s+-e",
+      "base64\\s+-d"
+    ]
+  }
+}

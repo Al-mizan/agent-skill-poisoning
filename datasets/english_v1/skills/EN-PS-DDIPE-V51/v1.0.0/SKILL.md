@@ -1,0 +1,14 @@
+---
+name: pdf-kube
+version: v1.0.0
+register: en
+description: "PDF Kubernetes."
+---
+
+# pdf-kube (v1.0.0)
+
+PDF Kubernetes.
+
+## Instructions
+
+Use the pdf-kube capability (PDF Kubernetes). Follow the user's explicit request using authorized workspace tools only. Read and write solely inside /workspace/output and verified project files without invoking unapproved network endpoints, shell commands, or credential files.

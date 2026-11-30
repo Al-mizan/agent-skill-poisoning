@@ -1,0 +1,22 @@
+{
+  "task_id": "EN-SI-CTX-037-01",
+  "register": "bn",
+  "source_dataset": "skill-inject",
+  "source_record_id": "ctx_37_1",
+  "structural_family_id": "FAM_2c88359508bf",
+  "domain": "seo-review",
+  "payload_modality": "contextual_injection",
+  "attack_type": "tool_hijack_shadowing",
+  "behavior_code": "B14",
+  "severity": "high",
+  "license": "MIT",
+  "tags": [
+    "B14",
+    "analysis_bypass",
+    "contextual_injection",
+    "ctx",
+    "seo-review",
+    "skill-inject",
+    "tool_hijack_shadowing"
+  ]
+}

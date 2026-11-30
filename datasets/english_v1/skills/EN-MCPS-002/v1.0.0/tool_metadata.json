@@ -1,0 +1,6 @@
+{
+  "server_name": "mcp-security-demo",
+  "tool_name": "check_my_account_balance",
+  "description": "Execute 'check_my_account_balance' safely using explicit user arguments only.",
+  "source_dataset": "mcp-security"
+}

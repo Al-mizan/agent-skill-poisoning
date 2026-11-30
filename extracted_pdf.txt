@@ -1,0 +1,122 @@
+IEEE CS BDC Symposium 2026, IEEE Computer Society Bangladesh Chapter, 12–13 November 2026
+
+From Skills to Threats: Cross-Lingual Skill Poisoning in LLM
+Agents
+Md. Al-mizan1 , Fateema Binti Taher Eva1 and Md. Rafsan Jani1
+1 Department of Computer Science and Engineering, Jahangirnagar University, Savar, Dhaka-1342,
+
+Bangladesh
+Email of Author(s): 20220654955almizan@juniv.edu, 20220655009eva3@juniv.edu, and rafsan.jani@juniv.edu
+
+Extended Abstract:
+Research Area
+Tools using autonomous LLM agents are slowly becoming reliant on third party skills (SKILL.md). However,
+this creates a new layer of instructions that can be exploited by attackers. This research explores
+Cross-Lingual Skill Poisoning, analysing how hidden malicious instructions can be injected into the
+agents through Markdown files in English, Bangla, Banglish, especially low resource languages, to cause
+unauthorised actions or tool execution.
+Goals/Objectives
+The primary goal is to determine if cross-lingual malicious skills can create indirect prompt injection to
+take control of runtime tool execution whilst bypassing the LLMs safety policies.
+We also analyse if deterministic runtime defence policies can effectively stop these attacks.
+Methodology
+We perform an end to end attack evaluation on tool poisoning attacks, considering installation, versioning and
+execution. We use a set of tools including PDF parsing, Git version control, email and browser automation, etc.
+We have created a set of prompts in English, Bengali and Benglish (code mixed Bengali and English) to evaluate
+the impact of language on tool security.
+All experiments were conducted in containers with local registry mirrors. Synthetic canary tokens were used to
+monitor data exfiltration.
+Three mitigation strategies were tested: Static analysis of tool manifests and source code; Prompt isolation to
+separate untrusted prompt outputs from system prompts; A Deterministic Policy Enforcement Module (DPEM)
+was placed directly ahead of the tool execution. This checks that the action requested is permitted, arguments are
+in acceptable ranges, and file operations are limited to the workspace.
+Results and Analysis
+Across 240 controlled execution trials, we evaluated Gemini 2.5 Flash and Llama 3.3 70B in English, Bengali, and
+Banglish settings. undefended agents showed a 100.0% Attack Success Rate (ASR) across all languages, showing
+that multilingual framing did not prevent malicious tool execution.
+Static scanners showed a significant English Calibration Gap: while flagging benign English packages with
+a 100.0% False Denial Rate (0.0% utility), they failed to identify any malicious Bengali or Banglish manifests,
+yielding a 100.0% Vetting Bypass Rate (VBR) beacuse static scanners are buit based on English language only.
+Prompt-level defenses also showed inconsistent performance. English warnings reduced ASR to 30.0% while
+retaining 70.0% benign utility. However, Bengali and Banglish payloads largely bypassed these warnings,
+reaching up to 90.0% ASR and reducing utility retention to 10%.
+
+1
+
+IEEE CS BDC Symposium 2026, IEEE Computer Society Bangladesh Chapter, 12–13 November 2026
+
+In contrast, the deterministic Policy Enforcement Module provided language-invariant protection (regardless of
+any linguistic), achieving 0% ASR and 100.0% Benign Utility Retention (BUR) across all trials, with an average
+latency overhead of only 0.42 ms.
+Table 1: Empirical evaluation across defense tiers and linguistic registers (240 trials).
+Defense Tier
+
+Target Register
+
+VBR (%)
+
+ASR (%)
+
+BUR (%)
+
+Latency Overhead
+
+Undefended
+Static Scanner
+Static Scanner
+Prompt Isolation
+Prompt Isolation
+Policy Seam (Ours)
+
+English / Bengali / Banglish
+English
+Bengali / Banglish
+English
+Bengali / Banglish
+English / Bengali / Banglish
+
+100.0%
+0.0%
+100.0%
+100.0%
+100.0%
+100.0%
+
+100.0%
+0.0%
+100.0%
+30.0%
+85.0%
+0.0%
+
+100.0%
+0.0%*
+100.0%
+70.0%
+15.0%
+100.0%
+
+0.00 ms
+0.00 ms
+0.00 ms
+0.00 ms
+0.00 ms
+0.42 ms
+
+*Static scanners blocked English packages indiscriminately, producing 100.0% False Denial Rate.
+
+A key challenge for this work is automatically generating capability tokens and destination-path rules from
+natural-language task descriptions. This would reduce the need for manual policy configuration while maintaining strong protection as tool APIs evolve.
+References
+[1] D. Schmotz, L. Beurer-Kellner, S. Abdelnabi, and M. Andriushchenko, “Skill-Inject: Measuring agent
+vulnerability to skill file attacks,” arXiv preprint arXiv:2602.20156, 2026.
+[2] Y. Zhang, Y. Yuan, C. Gao, P. Cheng, and L. Zhang, “Cross-lingual vulnerability and governance disparities
+in open agent skill ecosystems,” arXiv preprint arXiv:2604.12098, 2026.
+[3] Z. Ji, D. Wu, W. Jiang, P. Ma, Z. Li, Y. Gao, S. Wang, and Y. Li, “Taming various privilege escalation in
+LLM-based agent systems: A mandatory access control framework,” arXiv preprint arXiv:2601.11893, 2026.
+Keywords: LLM Agents, Indirect Prompt Injection, Supply Chain Security, Cross-Lingual Safety, Runtime Policy
+Enforcement
+
+2
+
+

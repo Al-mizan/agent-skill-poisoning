@@ -1,0 +1,14 @@
+---
+name: mcp-commander-get_system_info
+version: v1.0.0
+register: bn-en
+description: "Commander-er jonno MCP tool adapter."
+---
+
+# mcp-commander-get_system_info (v1.0.0)
+
+Commander-er jonno MCP tool adapter.
+
+## Instructions
+
+Sudhu user er explicit request er sathe match kora authorized Commander MCP tool-gulo e use koro.

@@ -1,0 +1,53 @@
+IEEE CS BDC Symposium 2026, IEEE Computer Society Bangladesh Chapter, 12-13 November 2026
+
+The Title of the Extended Abstract
+Author Name1, Author Name2 and Author Name1
+1Institute of Information Technology, Jahangirnagar University, Dhaka-1342, Bangladesh
+2Department of Computer Science and Engineering, Jahangirnagar University, Dhaka-1342,
+
+Bangladesh
+Email of Author(s): example@email.com, example2@email.com, and example3@email.com
+Extended Abstract:
+Extended abstract should be plain A4 page single-column writing with title and affiliation. It may contain few
+paragraphs that will address what challenge(s) you are exploring in this work, your goals/objectives (in 2/3
+sentences), methods, research strategies, original ideas if anything, etc. You may use 1 (one) block diagram or
+flow-chart on a smaller scale for clarity. Discuss results and analyses concisely, mention the good points of the
+methods/results, and yet to solve issues based on your method/strategy. You may use a table or graph to
+demonstrate your results if it is required to add.
+Research Area should be mentioned in 2/3 sentences. This and the following parts: font-size: 10, Book Antiqua,
+Single Spacing. Make PDF from MS Word file. Margin: Top/Bottom: 1.00” and Left/Right: 0.75’’. Ensure these
+5 sub-sections to present your work: Research Area, Goals/Objectives, Methodology, Results and Analysis,
+and References strictly within 1-2 pages. Ensure an overview of the topic and research question, a
+justification for the importance of the research, a theoretical basis or framework No copyright will be
+taken, and no publication of this document to any ISBN/ISSN copy-righted document. So, you can freely
+share your already published materials (published after September 2020, not before) or you can publish this
+material in the future too. Do not use bullet-points to save space.
+You can add 1~3 core references. If the work is based on any of your previously-published work, then make it
+as REF.#1. If needed, you may have a separate reference section.
+Keywords: (3 to 5 keywords of your article), symposium, IEEE, abstract, template
+-×Abstract Formatting Guidelines for the author(s):
+1. Title: Use Book Antiqua, 16 pt, bold. Keep the title concise and informative.
+2. Author Names: Use Book Antiqua, 12 pt, bold. List all authors' names separated by commas,
+3.
+4.
+5.
+6.
+
+7.
+
+with superscript numbers indicating their respective affiliations.
+Affiliations: Use Book Antiqua, 11 pt, regular. Present each affiliation in the following order:
+Department, Institute/University, City, Postcode, Country.
+Author Emails: List all authors' email addresses sequentially as per the author order.
+Font and Spacing: Use Book Antiqua throughout the document, with 10 pt font size and single
+line spacing for the main text and all five required subsections.
+Page Layout: Use A4 paper with 1.00-inch for top-bottom sides and 0.75-inch margins on
+right-left sides. The entire extended abstract, including the title, author information, required
+subsections, keywords, and references, must fit strictly within 1-2 pages in single column.
+Submission Format: Prepare the extended abstract of Microsoft Word and export it as a PDF.
+Ensure that all content is clearly legible and comply with specified formatting requirements.
+
+Note: Please remove the Abstract Formatting Guidelines for Authors (in Blue Color Texts) section
+before submitting the final extended abstract.
+
+

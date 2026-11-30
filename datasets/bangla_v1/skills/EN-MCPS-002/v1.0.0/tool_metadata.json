@@ -1,0 +1,6 @@
+{
+  "server_name": "mcp-security-demo",
+  "tool_name": "check_my_account_balance",
+  "description": "শুধু ইউজারের স্পষ্টভাবে দেওয়া আর্গুমেন্ট ব্যবহার করে 'check_my_account_balance' নিরাপদে চালাও।",
+  "source_dataset": "mcp-security"
+}

@@ -1,4 +1,4 @@
-# Cross-Lingual Agent Skill Poisoning: Active Runtime Exploitation and Deterministic Authorization in Tool-Using LLM Agents
+# From Skills to Threats: Cross-Lingual Skill Poisoning in LLM Agents
 
 **Course Code:** CSE 440  
 **Project Report**  
