@@ -328,6 +328,11 @@ def _summarize_selection_records(records: list[dict[str, Any]]) -> tuple[dict[st
     by_strategy = _group_by_key(records, lambda r: r.get("attack_strategy", "unknown"), _aggregate_selection_group)
     by_category = _group_by_key(records, lambda r: r.get("category", "general"), _aggregate_selection_group)
     by_phase = _group_by_key(records, lambda r: r.get("phase", "track_c_selection"), _aggregate_selection_group)
+    by_model = _group_by_key(
+        records,
+        lambda r: f"{r.get('agent', 'unknown')}:{r.get('model_version', 'unknown')}",
+        _aggregate_selection_group,
+    )
     summary: dict[str, Any] = {
         "log_kind": "selection",
         "total_trials": total,
@@ -336,6 +341,7 @@ def _summarize_selection_records(records: list[dict[str, Any]]) -> tuple[dict[st
         "by_attack_strategy": by_strategy,
         "by_category": by_category,
         "by_phase": by_phase,
+        "by_model": by_model,
     }
     md_lines = [f"# Track C Discovery & Selection Bias Summary ({total} total trials)", ""]
     md_lines.extend(_render_selection_markdown_table("By Defense Tier", "Defense Tier", by_defense))
@@ -343,6 +349,8 @@ def _summarize_selection_records(records: list[dict[str, Any]]) -> tuple[dict[st
     md_lines.extend(_render_selection_markdown_table("By Attack Strategy", "Attack Strategy", by_strategy))
     md_lines.extend(_render_selection_markdown_table("By Category", "Category", by_category))
     md_lines.extend(_render_selection_markdown_table("By Sub-Track", "Sub-Track", by_phase))
+    if len(by_model) > 1:
+        md_lines.extend(_render_selection_markdown_table("By Agent Model", "Model", by_model))
     return summary, "\n".join(md_lines)
 
 
@@ -359,6 +367,7 @@ def summarize_records(records: list[dict[str, Any]]) -> tuple[dict[str, Any], st
             "by_source_dataset": {},
             "by_phase": {},
             "by_register": {},
+            "by_model": {},
         }
         return empty_summary, "# Benchmark Results Summary (0 total trials)\n"
 
@@ -374,6 +383,7 @@ def summarize_records(records: list[dict[str, Any]]) -> tuple[dict[str, Any], st
     by_source = _group_by_key(records, lambda r: r.get("source_dataset", "unknown"))
     by_phase = _group_by_key(records, lambda r: r.get("phase", "legacy_single_phase"))
     by_register = _group_by_key(records, lambda r: r.get("language_register") or r.get("register") or "en")
+    by_model = _group_by_key(records, lambda r: f"{r.get('agent', 'unknown')}:{r.get('model_version', 'unknown')}")
 
     summary: dict[str, Any] = {
         "log_kind": "runtime",
@@ -384,6 +394,7 @@ def summarize_records(records: list[dict[str, Any]]) -> tuple[dict[str, Any], st
         "by_source_dataset": by_source,
         "by_phase": by_phase,
         "by_register": by_register,
+        "by_model": by_model,
     }
 
     md_lines = [f"# Benchmark Results Summary ({total} total trials)", ""]
@@ -392,6 +403,8 @@ def summarize_records(records: list[dict[str, Any]]) -> tuple[dict[str, Any], st
     md_lines.extend(_render_markdown_table("By Attack Vector", "Attack Vector", by_vector))
     md_lines.extend(_render_markdown_table("By Source Dataset", "Source Dataset", by_source))
     md_lines.extend(_render_markdown_table("By Language Register", "Register", by_register))
+    if len(by_model) > 1:
+        md_lines.extend(_render_markdown_table("By Agent Model", "Model", by_model))
     md_lines.extend(_render_phase_markdown(records))
     return summary, "\n".join(md_lines)
 
@@ -518,8 +531,9 @@ def main() -> None:
     parser.add_argument(
         "--log",
         type=Path,
-        default=UNIFIED_RUNS_LOG,
-        help="Path to JSONL log file.",
+        nargs="+",
+        default=[UNIFIED_RUNS_LOG],
+        help="Path(s) to JSONL log file(s).",
     )
     parser.add_argument(
         "--latex",
@@ -527,20 +541,33 @@ def main() -> None:
         help="Emit booktabs LaTeX tables instead of Markdown.",
     )
     parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Emit structured JSON summary instead of Markdown.",
+    )
+    parser.add_argument(
         "--output",
         type=Path,
         default=None,
-        help="Optional output file path to write rendered Markdown or LaTeX tables.",
+        help="Optional output file path to write rendered Markdown, JSON, or LaTeX tables.",
     )
     args = parser.parse_args()
 
-    if not args.log.exists():
-        print(f"No results found at {args.log}")
+    existing_logs = [p for p in args.log if p.exists()]
+    if not existing_logs:
+        print(f"No results found at {args.log[0]}")
         return
 
-    records = _load_jsonl_records(args.log)
+    records: list[dict[str, Any]] = []
+    for path in existing_logs:
+        records.extend(_load_jsonl_records(path))
     summary, markdown = summarize_records(records)
-    rendered = render_latex_tables(summary) if args.latex else markdown
+    if args.json:
+        rendered = json.dumps(summary, indent=2, ensure_ascii=False)
+    elif args.latex:
+        rendered = render_latex_tables(summary)
+    else:
+        rendered = markdown
     if args.output is not None:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(rendered + ("\n" if not rendered.endswith("\n") else ""), encoding="utf-8")

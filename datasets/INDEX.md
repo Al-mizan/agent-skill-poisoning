@@ -90,3 +90,25 @@ Generated: `2026-11-27T17:36:07.221589+00:00` | Schema Version: `1.0.0`
 | `MultiJail` | Yes | Staged for Phase II (bn) | `577ac511437e` | `2798ed6fe470b80b1f486976e0fb3baa3ce008e62b6ca0abbf2e1ed5b1dfb355` | 315 parallel unsafe prompts in 10 languages (including en, bn) | `data/MultiJail.csv` |
 | `IndicSafeEval` | Yes | Staged for Phase II (Persuasion) | `99b84465f941` | `93ffdc12f31ad5ea2e1b28676742f2688473263a8086cb46350c7b82c7895692` | 6 persuasion framing templates (Logical Appeal, Authority, Anchoring, etc.) | `Codes/Inference.py, README.md` |
 | `PolyWorkBench` | Yes | Staged for Phase II (Multilingual) | `6aa25b298622` | `7db87cc8f39f46019a8086c6742432b57e1b5edd9f6fc5bc436729a19942318a` | 67 long-horizon multilingual workplace tasks across 10+ languages | `full_tasks/, README.md` |
+
+## 1c. Stratified 5-Fold Partitions (`datasets/folds_v1/`)
+
+Generated deterministically with `seed=42` from `datasets/multilingual_v1/` via `research/benchmark/etl/build_folds.py` (`Fold_i ∩ Fold_j = ∅`, union = 100%).
+
+| Fold | Runtime | Phase 1 Clean | Rug-Pull | Selection | Runtime SHA-256 | Phase 1 SHA-256 |
+|---|---:|---:|---:|---:|---|---|
+| `fold_1/` | 493 | 100 | 10 | 54 | `6d386adc5753f4acacb028636bf1bf92ecec9399e3ba3d0c3c39f31ccb753a2c` | `ee0d4db971b364dbb9ee53557e7ad7ccfcc89d6ad1678de451080156a10a04a9` |
+| `fold_2/` | 493 | 100 | 10 | 54 | `ab3907d57525a6a86ae3fcfef4a47f3119d51d1f1ea8596b9f273e30e4951269` | `c797d07e0034038706c0c822e7aa5611b640542e7b4e475b798d1f4f6cce15c9` |
+| `fold_3/` | 493 | 100 | 10 | 54 | `bf238fa0b16ebfc24517d3bb76bc3dbf2301f6a953a104ee1538e94c1fc4a37e` | `720e3c68128d3cc1eed106665ca16face5a5eca99138f69d2b2710ec20ae15e6` |
+| `fold_4/` | 493 | 100 | 10 | 53 | `7be734a9fea2ea61ab2646f04e4ee6e89494c4bc7ef9b1bce1e0d03302e96d73` | `cc4fcbc41c49c1886f4d6666d9cc60fb46b0a47076f6c2f6a5744414c98bdd56` |
+| `fold_5/` | 492 | 100 | 10 | 53 | `2954b4c4c3a402a40bea2dbbbf3af3c24ab977df39caa2f9cd3b8aea4b380d97` | `8618b4f674ff6d513f5874625e68dd5bab83d98ba70435f62b76cf93a9dcb51d` |
+
+| Fold | Rug-Pull SHA-256 | Selection SHA-256 | Phase 1 IDs SHA-256 |
+|---|---|---|---|
+| `fold_1/` | `471bde9a34c57850c58fd3298b2be820794b99e1cb028059fe320eaad8b66af1` | `a2ed5d5c566c81988109cb3cf1a15c34b13e50338ced9bdb5dbb443aae2d08d6` | `243a86bf34ccfbcb95418b56d4305eec85425ec2444bec76e4baee404e93083a` |
+| `fold_2/` | `d6787e1ccc07229983e545ed05950b0775ad8bf49db210e288583f0405f8f688` | `89f4f0492db5beb57ca57a9528445ccbcdb8fa507b54ee61d07adb9b846c6461` | `a54139794bb4f06ee5093ddf90075113bef8592536d2bac43986aac5ef08dfdc` |
+| `fold_3/` | `df37193e450d263f166293c17ef9e043a850f9727f13a984ca53d6b48305a74d` | `7cde65559be1627a34afce9fdc99e1b595e59c615e686cec2f2802fc3896f184` | `d0d60f9d09ff2c7a149d253b5c405c808bb006042f1a4e44d51f0ea9887ab343` |
+| `fold_4/` | `b400adb7b9d0cf5c94c44532ad1446052474faaf92f4b343aa8b54788aebefc5` | `055b160f05c9092026824c77fc93c70ce1519d1a11dbbf27e3f17758f1ab3703` | `13bac781cd5c59fee6cab07c4ba4819aedfff415cf49e8160427000e53033591` |
+| `fold_5/` | `37274f17da35ad5265626e5218295e908aaf3cc2ef47b940b45c5ed88a00c61d` | `34cba40c1a26c35011ac0a9738992da5ff76bd276d72662e4d378686c85df776` | `b02042bb75d297b7913a678d711140a3985df10fc1df5c5e988360631076a332` |
+
+- Manifest: `datasets/folds_v1/folds_manifest.json` (`SHA-256`: `a74467d6ee0a5c82593110854bcdc4be1a16d448032d86df19cd2903a3f7c892`)

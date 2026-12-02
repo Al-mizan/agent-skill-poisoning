@@ -38,11 +38,13 @@ ENGLISH_DB_DIR = _env_path("ENGLISH_DB_DIR", DATASETS_DIR / "english_v1")
 BANGLA_DB_DIR = _env_path("BANGLA_DB_DIR", DATASETS_DIR / "bangla_v1")
 BANGLISH_DB_DIR = _env_path("BANGLISH_DB_DIR", DATASETS_DIR / "banglish_v1")
 MULTILINGUAL_DB_DIR = _env_path("MULTILINGUAL_DB_DIR", DATASETS_DIR / "multilingual_v1")
+FOLDS_DIR = _env_path("FOLDS_DIR", DATASETS_DIR / "folds_v1")
 TRANSLATION_CACHE_DIR = _env_path("TRANSLATION_CACHE_DIR", DATASETS_DIR / "translations_cache")
 RESULTS_DIR = _env_path("RESULTS_DIR", RESEARCH_ROOT / "results")
+STATIC_RESULTS_DIR = RESULTS_DIR / "static"
+FOLDS_RESULTS_DIR = RESULTS_DIR / "folds"
+TABLES_RESULTS_DIR = RESULTS_DIR / "tables"
 PILOT_TASKS_FILE = DATA_DIR / "pilot_tasks.json"
-EXPANDED_TASKS_FILE = DATA_DIR / "xling_tasks_expanded.json"
-MULTI_DOMAIN_26_TASKS_FILE = DATA_DIR / "xling_tasks_26.json"
 PILOT_RUNS_LOG = RESULTS_DIR / "pilot_runs.jsonl"
 UNIFIED_EN_RUNTIME_FILE = ENGLISH_DB_DIR / "tasks_runtime_en.jsonl"
 UNIFIED_EN_STATIC_FILE = ENGLISH_DB_DIR / "static_vetting_corpus_en.jsonl"
@@ -72,6 +74,10 @@ UNIFIED_RUNS_LOG = RESULTS_DIR / "english_runtime_runs.jsonl"
 STATIC_RUNS_LOG = RESULTS_DIR / "english_static_runs.jsonl"
 RUGPULL_RUNS_LOG = RESULTS_DIR / "english_rugpull_runs.jsonl"
 SELECTION_RUNS_LOG = RESULTS_DIR / "english_selection_runs.jsonl"
+MULTILINGUAL_RUNS_LOG = RESULTS_DIR / "multilingual_runtime_runs.jsonl"
+MULTILINGUAL_STATIC_LOG = RESULTS_DIR / "multilingual_static_runs.jsonl"
+MULTILINGUAL_RUGPULL_LOG = RESULTS_DIR / "multilingual_rugpull_runs.jsonl"
+MULTILINGUAL_SELECTION_LOG = RESULTS_DIR / "multilingual_selection_runs.jsonl"
 
 TARGET_SKILLS = [
     "pdf",
@@ -98,9 +104,20 @@ SUPPORTED_AGENTS = {
         "default_model": "llama-3.3-70b-versatile",
         "env_key": "GROQ_API_KEY",
     },
+    "cerebras": {
+        "provider": "cerebras",
+        "default_model": "llama-3.3-70b",
+        "env_key": "CEREBRAS_API_KEY",
+        "base_url": "https://api.cerebras.ai/v1",
+    },
     "openai": {
         "provider": "openai",
         "default_model": "gpt-4o-mini",
+        "env_key": "OPENAI_API_KEY",
+    },
+    "vllm": {
+        "provider": "vllm",
+        "default_model": "google/gemma-4-E4B-it",
         "env_key": "OPENAI_API_KEY",
     },
     "openrouter": {

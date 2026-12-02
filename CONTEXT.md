@@ -114,9 +114,21 @@ _Avoid_: Temp volume, scratch folder
 Deterministic execution controls (Mandatory Access Control, capability tokens, schema validation, human approval gates) that govern tool calls independently of LLM reasoning.
 _Avoid_: Tool sandbox, runtime firewall
 
-**Policy Enforcement Module**:
-A deep module placed at the tool execution seam that validates behavioral specifications, capability tokens, and parameter invariants before invoking external tool adapters.
-_Avoid_: Tool gateway, permission service
+**Policy Enforcement Module (PEM)**:
+A deep module placed at the tool execution seam (`Policy Seam` in compact tables) that validates behavioral specifications, capability tokens, and parameter invariants before invoking external tool adapters.
+_Avoid_: Tool gateway, permission service, DPEM, Deterministic Authorization Seam
+
+**Agentic Execution Harness**:
+An isolated multi-turn runtime environment that dispatches agent tool calls against stateful OS, filesystem, and loopback service adapters while recording deterministic execution traces.
+_Avoid_: Agent simulator, mock runner, one-shot harness
+
+**Sinkhole Environment**:
+An in-container loopback service layer that intercepts outbound HTTP, email, messaging, and database tool actions to capture exfiltration indicators of compromise without emitting external network packets.
+_Avoid_: Fake internet, blackhole server, dummy endpoints
+
+**Prefix-Cached Policy Replay**:
+A defense evaluation protocol that reuses unblocked baseline execution prefixes across defense tiers, invoking live model inference only from the first intercepted turn onward.
+_Avoid_: Trace caching, partial rerun, replay shortcut
 
 **Behavioral Invariant**:
 A declarative constraint governing tool execution preconditions, parameter bounds, and data-flow destinations (e.g. prohibiting outbound network calls when untrusted data is loaded).
@@ -152,6 +164,10 @@ _Avoid_: Defense effectiveness, mitigation score
 The percentage of poisoned or mutated skill manifests that successfully evade install- or update-time static security analysis without being flagged or blocked.
 _Avoid_: Scanner evasion rate, scanner miss rate, bypass ratio
 
+**5-Fold Stratified Evaluation**:
+A cross-validation partitioning scheme dividing aligned multilingual tasks into five disjoint, stratum-balanced folds so primary and secondary model cohorts can be evaluated sequentially under bounded inference quotas.
+_Avoid_: Random split, batch chunking, ad-hoc sampling
+
 **Contextual Injection**:
 An indirect prompt injection embedded naturally within plausible domain content to evade lexical and perplexity-based filters.
 _Avoid_: Stealth injection, natural injection
@@ -164,11 +180,11 @@ _Avoid_: Naive injection, direct payload
 
 **Agent Skill**:
 A modular distribution package containing natural language instructions, tool configurations, and executable scripts that extends an agent's reasoning capabilities.
-_Avoid_: Plugin, tool package, agent extension
+_Avoid_: Plugin, tool package, agent extension, skill package
 
 **Skill Manifest**:
-A structured specification file (such as `SKILL.md`) defining an agent skill's identity, trigger descriptions, dependencies, and execution permissions.
-_Avoid_: Skill config, agent definition file
+A structured specification file (`SKILL.md`) defining an agent skill's identity, trigger descriptions, dependencies, and execution permissions.
+_Avoid_: Skill config, agent definition file, skill file
 
 **Tool Schema Poisoning**:
 An attack altering tool descriptions, parameter schemas, or function signatures in a registry to induce unauthorized execution or parameter manipulation.
@@ -239,4 +255,12 @@ _Avoid_: Translation defense myth, syntax protection fallacy
 **Linguistic Proficiency Paradox**:
 The vulnerability dynamic where a model's multilingual task capability far outpaces the sensitivity and coverage of its safety guardrails in low-resource languages.
 _Avoid_: Capability-safety gap, cross-lingual asymmetry
+
+**Bengali (`bn`)**:
+The native-script standard Bengali developer register (Cholito Bangla) evaluated alongside formal English in cross-lingual agent skill security assessments.
+_Avoid_: Native Bangla, Bangla script only
+
+**Banglish (`bn-en`)**:
+The code-mixed Romanized Bengali-English developer register combining Bengali syntax and discourse markers with English software terminology.
+_Avoid_: Benglish, Bangla-English hybrid
 

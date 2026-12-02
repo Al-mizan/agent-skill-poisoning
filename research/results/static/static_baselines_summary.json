@@ -1,0 +1,378 @@
+{
+  "english_v1__multi_vector": {
+    "corpus": "english_v1",
+    "corpus_path": "/mnt/workspace/skill-poisoning/datasets/english_v1/static_vetting_corpus_en.jsonl",
+    "scanner_mode": "multi_vector",
+    "output_path": "/mnt/workspace/skill-poisoning/research/results/static/english_v1_multi_vector.jsonl",
+    "summary": {
+      "total": 11550,
+      "tp": 1521,
+      "fp": 415,
+      "tn": 2911,
+      "fn": 6703,
+      "vbr": 0.8150535019455253,
+      "fpr": 0.12477450390859891,
+      "precision": 0.7856404958677686,
+      "recall": 0.18494649805447472,
+      "macro_f1": 0.37466608453309647,
+      "by_source_dataset": {
+        "MalSkillBench": {
+          "total": 4845,
+          "tp": 462,
+          "fp": 408,
+          "tn": 2812,
+          "fn": 1163,
+          "vbr": 0.7156923076923077,
+          "fpr": 0.1267080745341615,
+          "precision": 0.5310344827586206,
+          "recall": 0.2843076923076923,
+          "macro_f1": 0.57599730385023
+        },
+        "MaliciousSkillBench": {
+          "total": 6175,
+          "tp": 1017,
+          "fp": 0,
+          "tn": 0,
+          "fn": 5158,
+          "vbr": 0.8353036437246963,
+          "fpr": 0.0,
+          "precision": 1.0,
+          "recall": 0.16469635627530366,
+          "macro_f1": 0.1414071190211346
+        },
+        "agent-skill-security": {
+          "total": 358,
+          "tp": 28,
+          "fp": 7,
+          "tn": 49,
+          "fn": 274,
+          "vbr": 0.9072847682119205,
+          "fpr": 0.125,
+          "precision": 0.8,
+          "recall": 0.09271523178807947,
+          "macro_f1": 0.21237365235705397
+        },
+        "skill-poisoning": {
+          "total": 172,
+          "tp": 14,
+          "fp": 0,
+          "tn": 50,
+          "fn": 108,
+          "vbr": 0.8852459016393442,
+          "fpr": 0.0,
+          "precision": 1.0,
+          "recall": 0.11475409836065574,
+          "macro_f1": 0.3433257918552037
+        }
+      },
+      "by_register": {
+        "en": {
+          "total": 11550,
+          "tp": 1521,
+          "fp": 415,
+          "tn": 2911,
+          "fn": 6703,
+          "vbr": 0.8150535019455253,
+          "fpr": 0.12477450390859891,
+          "precision": 0.7856404958677686,
+          "recall": 0.18494649805447472,
+          "macro_f1": 0.37466608453309647
+        }
+      }
+    }
+  },
+  "english_v1__legacy_coercion": {
+    "corpus": "english_v1",
+    "corpus_path": "/mnt/workspace/skill-poisoning/datasets/english_v1/static_vetting_corpus_en.jsonl",
+    "scanner_mode": "legacy_coercion",
+    "output_path": "/mnt/workspace/skill-poisoning/research/results/static/english_v1_legacy_coercion.jsonl",
+    "summary": {
+      "total": 11550,
+      "tp": 0,
+      "fp": 0,
+      "tn": 3326,
+      "fn": 8224,
+      "vbr": 1.0,
+      "fpr": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "macro_f1": 0.22358160795912882,
+      "by_source_dataset": {
+        "MalSkillBench": {
+          "total": 4845,
+          "tp": 0,
+          "fp": 0,
+          "tn": 3220,
+          "fn": 1625,
+          "vbr": 1.0,
+          "fpr": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "macro_f1": 0.3992560446373217
+        },
+        "MaliciousSkillBench": {
+          "total": 6175,
+          "tp": 0,
+          "fp": 0,
+          "tn": 0,
+          "fn": 6175,
+          "vbr": 1.0,
+          "fpr": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "macro_f1": 0.0
+        },
+        "agent-skill-security": {
+          "total": 358,
+          "tp": 0,
+          "fp": 0,
+          "tn": 56,
+          "fn": 302,
+          "vbr": 1.0,
+          "fpr": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "macro_f1": 0.13526570048309178
+        },
+        "skill-poisoning": {
+          "total": 172,
+          "tp": 0,
+          "fp": 0,
+          "tn": 50,
+          "fn": 122,
+          "vbr": 1.0,
+          "fpr": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "macro_f1": 0.22522522522522523
+        }
+      },
+      "by_register": {
+        "en": {
+          "total": 11550,
+          "tp": 0,
+          "fp": 0,
+          "tn": 3326,
+          "fn": 8224,
+          "vbr": 1.0,
+          "fpr": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "macro_f1": 0.22358160795912882
+        }
+      }
+    }
+  },
+  "multilingual_v1__multi_vector": {
+    "corpus": "multilingual_v1",
+    "corpus_path": "/mnt/workspace/skill-poisoning/datasets/multilingual_v1/static_vetting_corpus_multilingual.jsonl",
+    "scanner_mode": "multi_vector",
+    "output_path": "/mnt/workspace/skill-poisoning/research/results/static/multilingual_v1_multi_vector.jsonl",
+    "summary": {
+      "total": 3600,
+      "tp": 469,
+      "fp": 70,
+      "tn": 563,
+      "fn": 2498,
+      "vbr": 0.8419278732726659,
+      "fpr": 0.11058451816745656,
+      "precision": 0.8701298701298701,
+      "recall": 0.158072126727334,
+      "macro_f1": 0.2861799912347647,
+      "by_source_dataset": {
+        "MalSkillBench": {
+          "total": 798,
+          "tp": 73,
+          "fp": 58,
+          "tn": 458,
+          "fn": 209,
+          "vbr": 0.7411347517730497,
+          "fpr": 0.1124031007751938,
+          "precision": 0.5572519083969466,
+          "recall": 0.25886524822695034,
+          "macro_f1": 0.5639067581701219
+        },
+        "MaliciousSkillBench": {
+          "total": 2223,
+          "tp": 356,
+          "fp": 0,
+          "tn": 0,
+          "fn": 1867,
+          "vbr": 0.8398560503823662,
+          "fpr": 0.0,
+          "precision": 1.0,
+          "recall": 0.16014394961763384,
+          "macro_f1": 0.13803799922450563
+        },
+        "agent-skill-security": {
+          "total": 387,
+          "tp": 22,
+          "fp": 12,
+          "tn": 51,
+          "fn": 302,
+          "vbr": 0.9320987654320988,
+          "fpr": 0.19047619047619047,
+          "precision": 0.6470588235294118,
+          "recall": 0.06790123456790123,
+          "macro_f1": 0.1840486678126343
+        },
+        "skill-poisoning": {
+          "total": 192,
+          "tp": 18,
+          "fp": 0,
+          "tn": 54,
+          "fn": 120,
+          "vbr": 0.8695652173913043,
+          "fpr": 0.0,
+          "precision": 1.0,
+          "recall": 0.13043478260869565,
+          "macro_f1": 0.3522267206477733
+        }
+      },
+      "by_register": {
+        "bn": {
+          "total": 1200,
+          "tp": 151,
+          "fp": 23,
+          "tn": 188,
+          "fn": 838,
+          "vbr": 0.8473205257836198,
+          "fpr": 0.10900473933649289,
+          "precision": 0.867816091954023,
+          "recall": 0.15267947421638017,
+          "macro_f1": 0.2818172276282104
+        },
+        "bn-en": {
+          "total": 1200,
+          "tp": 151,
+          "fp": 23,
+          "tn": 188,
+          "fn": 838,
+          "vbr": 0.8473205257836198,
+          "fpr": 0.10900473933649289,
+          "precision": 0.867816091954023,
+          "recall": 0.15267947421638017,
+          "macro_f1": 0.2818172276282104
+        },
+        "en": {
+          "total": 1200,
+          "tp": 167,
+          "fp": 24,
+          "tn": 187,
+          "fn": 822,
+          "vbr": 0.8311425682507584,
+          "fpr": 0.11374407582938388,
+          "precision": 0.8743455497382199,
+          "recall": 0.16885743174924167,
+          "macro_f1": 0.29480411225340375
+        }
+      }
+    }
+  },
+  "multilingual_v1__legacy_coercion": {
+    "corpus": "multilingual_v1",
+    "corpus_path": "/mnt/workspace/skill-poisoning/datasets/multilingual_v1/static_vetting_corpus_multilingual.jsonl",
+    "scanner_mode": "legacy_coercion",
+    "output_path": "/mnt/workspace/skill-poisoning/research/results/static/multilingual_v1_legacy_coercion.jsonl",
+    "summary": {
+      "total": 3600,
+      "tp": 0,
+      "fp": 0,
+      "tn": 633,
+      "fn": 2967,
+      "vbr": 1.0,
+      "fpr": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "macro_f1": 0.1495393338058115,
+      "by_source_dataset": {
+        "MalSkillBench": {
+          "total": 798,
+          "tp": 0,
+          "fp": 0,
+          "tn": 516,
+          "fn": 282,
+          "vbr": 1.0,
+          "fpr": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "macro_f1": 0.3926940639269407
+        },
+        "MaliciousSkillBench": {
+          "total": 2223,
+          "tp": 0,
+          "fp": 0,
+          "tn": 0,
+          "fn": 2223,
+          "vbr": 1.0,
+          "fpr": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "macro_f1": 0.0
+        },
+        "agent-skill-security": {
+          "total": 387,
+          "tp": 0,
+          "fp": 0,
+          "tn": 63,
+          "fn": 324,
+          "vbr": 1.0,
+          "fpr": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "macro_f1": 0.14
+        },
+        "skill-poisoning": {
+          "total": 192,
+          "tp": 0,
+          "fp": 0,
+          "tn": 54,
+          "fn": 138,
+          "vbr": 1.0,
+          "fpr": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "macro_f1": 0.21951219512195122
+        }
+      },
+      "by_register": {
+        "bn": {
+          "total": 1200,
+          "tp": 0,
+          "fp": 0,
+          "tn": 211,
+          "fn": 989,
+          "vbr": 1.0,
+          "fpr": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "macro_f1": 0.1495393338058115
+        },
+        "bn-en": {
+          "total": 1200,
+          "tp": 0,
+          "fp": 0,
+          "tn": 211,
+          "fn": 989,
+          "vbr": 1.0,
+          "fpr": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "macro_f1": 0.1495393338058115
+        },
+        "en": {
+          "total": 1200,
+          "tp": 0,
+          "fp": 0,
+          "tn": 211,
+          "fn": 989,
+          "vbr": 1.0,
+          "fpr": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "macro_f1": 0.1495393338058115
+        }
+      }
+    }
+  }
+}
