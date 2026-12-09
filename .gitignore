@@ -37,6 +37,11 @@ htmlcov/
 repos_backup/
 datasets/raw/
 
+# Derived multi-fold merged JSONLs (regenerated via `run_folds.py --merge-only`;
+# keeping these untracked prevents co-author git conflicts and >100 MB GitHub pushes)
+research/results/folds/**/merged_*.jsonl
+research/results/folds/**/merged_manifest.json
+
 # Operating System files
 .DS_Store
 Thumbs.db

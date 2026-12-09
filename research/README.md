@@ -64,15 +64,16 @@ Copy the template and configure only the providers you plan to run:
 cp research/.env.example research/.env
 ```
 
-### Supported Free-Tier APIs & OpenAI-Compatible Endpoints
+### Supported Free-Tier APIs & Final 5-Unique-Model Matrix
 
-| Provider / Flag | Env Variables | Recommended Free / Open Models | Notes |
+Each model runs **once across all 5 folds (100% of the dataset)** with zero credit card required. For full setup & co-author fold-splitting instructions, see [EXPERIMENT_GUIDE_COAUTHOR.md](./EXPERIMENT_GUIDE_COAUTHOR.md).
+
+| Provider / Flag | Env Variables | Locked Unique Model | Notes |
 | :--- | :--- | :--- | :--- |
-| `--agent gemini` | `GEMINI_API_KEY` | `gemini-3.8-flash` (or `gemini-2.5-flash`) | Google AI Studio free tier |
-| `--agent cerebras` (or `--agent openai --base-url https://api.cerebras.ai/v1`) | `OPENAI_API_KEY` + `OPENAI_BASE_URL=https://api.cerebras.ai/v1` (or `CEREBRAS_API_KEY`) | `gpt-oss-120b`, `qwen-3.8-27b` | High-throughput Cerebras inference |
-| `--agent groq` | `GROQ_API_KEY` | `llama-3.3-70b-versatile`, `llama-3.1-8b-instant` | Groq Cloud free tier |
-| `--agent openrouter` | `OPENROUTER_API_KEY` | Any active `:free` model ID | Auto-discovered by preflight |
-| `--agent vllm` (or `--agent openai`) | `OPENAI_BASE_URL` + `OPENAI_API_KEY` | Colab 1×T4 / Kaggle 2×T4 served model | Tunneled via `cloudflared` |
+| `--agent gemini` | `GEMINI_API_KEY` | `gemini-3.8-flash` *(or `gemini-2.5-flash` fallback)* | Google AI Studio free tier |
+| `--agent vllm` | `OPENAI_BASE_URL` + `OPENAI_API_KEY` | `Qwen/Qwen3.8-27B-AWQ`, `google/gemma-4-26b-a4b-it` | Kaggle 2×T4 / Colab 1×T4 via `cloudflared` |
+| `--agent groq` | `GROQ_API_KEY` | `llama-3.3-70b-versatile`, `openai/gpt-oss-20b` | Groq Cloud free tier (`8k TPM` / `1k RPD`) |
+| `--agent openrouter` | `OPENROUTER_API_KEY` | Optional `:free` swap (`deepseek/deepseek-r1:free`) | Auto-discovered by preflight |
 
 Verify active endpoints and discover exact free-tier model IDs before launching a fold:
 
@@ -80,7 +81,7 @@ Verify active endpoints and discover exact free-tier model IDs before launching 
 python3 research/benchmark/scripts/preflight_models.py
 ```
 
-Optional flags: `--providers gemini groq openai_base_url cerebras openrouter`, `--timeout 15`, `--json`, `--strict`.
+Optional flags: `--providers gemini groq openai_base_url openrouter`, `--timeout 15`, `--json`, `--strict`.
 
 ---
 
