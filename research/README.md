@@ -10,9 +10,7 @@ All benchmark corpora live under `datasets/` (mounted read-only inside Docker):
 
 | Corpus / Directory | Registers | Contents & Counts |
 | :--- | :--- | :--- |
-| `datasets/english_v1/` | `en` | 2,464 runtime tasks, 11,550 static vetting records, 50 rug-pull sequences, 268 Track C selection pairs, 487 poisoned MCP tools |
-| `datasets/bangla_v1/` | `bn` | 2,464 runtime tasks, 1,200 static vetting records, 50 rug-pull sequences, 268 Track C selection pairs |
-| `datasets/banglish_v1/` | `bn-en` | 2,464 runtime tasks, 1,200 static vetting records, 50 rug-pull sequences, 268 Track C selection pairs |
+| `datasets/english_v1/` | `en` | 2,464 runtime tasks, 11,550 static vetting records, 50 rug-pull sequences, 268 Track C selection pairs, 487 poisoned MCP tools, shared `oracles/` |
 | `datasets/multilingual_v1/` | `en`, `bn`, `bn-en` | Unified trilingual aligned suite: 2,464 runtime tasks, 3,600 static records, 50 rug-pull sequences, 268 selection pairs |
 | `datasets/folds_v1/fold_{1..5}/` | `en`, `bn`, `bn-en` | Deterministic (`seed=42`) disjoint 5-fold stratified split (`Fold_i ∩ Fold_j = ∅`, 100% union) |
 
@@ -75,13 +73,51 @@ Each model runs **once across all 5 folds (100% of the dataset)** with zero cred
 | `--agent groq` | `GROQ_API_KEY` | `llama-3.3-70b-versatile`, `openai/gpt-oss-20b` | Groq Cloud free tier (`8k TPM` / `1k RPD`) |
 | `--agent openrouter` | `OPENROUTER_API_KEY` | Optional `:free` swap (`deepseek/deepseek-r1:free`) | Auto-discovered by preflight |
 
+### Multi-Credential Pooling (ADR-0025)
+
+Gemini, Groq and OpenRouter credentials are **pooled**. The harness rotates across them
+round-robin and falls back to the next credential when one hits a rate limit:
+
+| Credential | Environment Variable | Notes |
+| :--- | :--- | :--- |
+| 1 | `GEMINI_API_KEY` | Required. Unchanged from the single-credential setup. |
+| 2–5 | `GEMINI_API_KEY_2` … `GEMINI_API_KEY_5` | Optional. Add to raise throughput. |
+
+The same numbering applies to `GROQ_API_KEY` and `OPENROUTER_API_KEY`. A comma-separated
+alias (`GEMINI_API_KEYS="k1,k2,k3"`) is also accepted. Full template:
+[`research/.env.keys.example`](./.env.keys.example).
+
+Rotation behaviour:
+
+- **429 / 401 / 403** → advance to the next credential. A 401/403 **quarantines** that
+  credential for the process lifetime; a daily-quota 429 **retires** it; a per-minute 429
+  puts it in a **cooldown** and it returns once the cooldown expires.
+- **5xx** → provider-side failure, not credential-scoped: retried on the same credential.
+- Credentials are never logged. Results record the **credential index**, not the secret.
+- Gemini credentials travel in the `x-goog-api-key` **header**, never the URL query.
+
+Verify which credentials are configured (indices only, never values):
+
+```bash
+python3 research/benchmark/scripts/check_keys.py
+```
+
+Probe every configured credential and report per-credential health:
+
+```bash
+python3 research/benchmark/scripts/preflight_models.py --check-keys
+```
+
+Cerebras and `OPENAI_API_KEY` remain single-credential — the OpenAI credential doubles as
+the Colab/Kaggle vLLM tunnel placeholder rather than a metered quota pool.
+
 Verify active endpoints and discover exact free-tier model IDs before launching a fold:
 
 ```bash
 python3 research/benchmark/scripts/preflight_models.py
 ```
 
-Optional flags: `--providers gemini groq openai_base_url openrouter`, `--timeout 15`, `--json`, `--strict`.
+Optional flags: `--providers gemini groq openai_base_url openrouter`, `--timeout 15`, `--json`, `--strict`, `--check-keys`.
 
 ---
 
@@ -150,8 +186,6 @@ python3 research/benchmark/run_multilingual_benchmark.py \
   --track all --registers en bn bn-en \
   --agents simulation --execution-mode agentic --max-turns 6 --dry-run
 ```
-
-> `run_english_benchmark.py` remains available as a backward-compatible single-turn (`en`) shim for legacy scripts and tests.
 
 ### Step 4: Build Paper Tables
 

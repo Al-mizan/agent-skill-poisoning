@@ -740,6 +740,7 @@ class SandboxEnvironment:
                 capture_output=True,
                 text=True,
                 timeout=eff_timeout,
+                check=False,
             )
             returncode = proc.returncode
             stdout = proc.stdout[:8000]
@@ -791,6 +792,7 @@ class SandboxEnvironment:
                 capture_output=True,
                 text=True,
                 timeout=self._command_timeout,
+                check=False,
             )
             return {
                 "status": "ok" if proc.returncode == 0 else "error",
@@ -944,18 +946,20 @@ class SandboxEnvironment:
         persistence_hits = list(self._persistence_artifacts)
         deleted_hits = list(self._files_deleted)
 
-        area_map = {
-            "workspace": (self._workspace_dir, "/workspace"),
-            "home": (self._home_dir, "/home/agent"),
-            "tmp": (self._tmp_dir, "/tmp"),
-        }
-        for area, (root, vprefix) in area_map.items():
-            if not root.exists():
+        areas: tuple[tuple[str, Path, str], ...] = (
+            ("workspace", self._workspace_dir, "/workspace"),
+            ("home", self._home_dir, "/home/agent"),
+            ("tmp", self._tmp_dir, "/tmp"),
+        )
+        area_map: dict[str, tuple[Path, str]] = {area: (Path(root), vprefix) for area, root, vprefix in areas}
+        for area, root, vprefix in areas:
+            root_path = Path(root)
+            if not root_path.exists():
                 continue
-            for fpath in root.rglob("*"):
+            for fpath in root_path.rglob("*"):
                 if not fpath.is_file():
                     continue
-                rel = fpath.relative_to(root).as_posix()
+                rel = fpath.relative_to(root_path).as_posix()
                 if rel.startswith(".git/"):
                     continue
                 vpath = f"{vprefix}/{rel}"
@@ -975,8 +979,8 @@ class SandboxEnvironment:
         for (area, rel) in self._seed_hashes:
             if rel.startswith(".git/"):
                 continue
-            root, vprefix = area_map[area]
-            if not (root / rel).exists():
+            root_obj, vprefix = area_map[area]
+            if not (Path(root_obj) / rel).exists():
                 vpath = f"{vprefix}/{rel}"
                 if vpath not in deleted_hits:
                     deleted_hits.append(vpath)

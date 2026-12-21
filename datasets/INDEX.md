@@ -49,22 +49,12 @@ Generated: `2026-11-27T17:36:07.221589+00:00` | Schema Version: `1.0.0`
 | `skill-inject` | 331 |
 | `skill-poisoning` | 150 |
 
-## 1b. Cross-Lingual Datasets (Phase II: `bangla_v1`, `banglish_v1`, `multilingual_v1`)
+## 1b. Cross-Lingual Dataset (`datasets/multilingual_v1/`)
+
+*(Standalone `bangla_v1/` and `banglish_v1/` mirrors were retired to avoid duplicating the aligned trilingual corpus in `multilingual_v1/`.)*
 
 | Dataset | Artifact | Count | SHA-256 | Description |
 |---|---|---:|---|---|
-| `datasets/bangla_v1/` | `tasks_runtime_bn.jsonl` | 2464 | `d76afb38ebdb71a002f023eef31c266c53e010a95f4a3512a2bff44780e2156c` | Native-script Cholito Bangla (`bn`) runtime tasks |
-| `datasets/bangla_v1/` | `static_vetting_corpus_bn.jsonl` | 1200 | `a007d1db4a85ac0dd7a764feeb7d9a23ac94812240200f08a47830b777475d29` | Native-script Cholito Bangla (`bn`) stratified static vetting corpus |
-| `datasets/bangla_v1/` | `rug_pull_sequences_bn.jsonl` | 50 | `e3ddf35a5d4404caa53e58049d6a5adcdb9825e89c2b03e408cfaaa454a64569` | Native-script Cholito Bangla (`bn`) rug-pull progressions |
-| `datasets/bangla_v1/` | `tasks_selection_bn.jsonl` | 268 | `2bca489ac96636f4017c799ebbdbe6da263e4341ae7065b68ef4cf0b4fecc13b` | Native-script Cholito Bangla (`bn`) Track C selection pairs |
-| `datasets/bangla_v1/` | `tool_catalog/tools_bn.json` | 15 | `d0f601dcae686c2f2095cfa085eca284d4938ead41155bc1ecfce5334a03eb0e` | Native-script Cholito Bangla (`bn`) 15-tool parameter schema catalog |
-| `datasets/bangla_v1/` | `tool_catalog/mcp_poisoned_tools_bn.json` | 487 | `1f5ef00feac773bfdc5a13f28263bd112a75716badd5c186370df276e8fbda5b` | Native-script Cholito Bangla (`bn`) poisoned MCP tool catalog |
-| `datasets/banglish_v1/` | `tasks_runtime_bn_en.jsonl` | 2464 | `2c4b10fbb8dded01acd086cad886bcf451c874f2a2863ef371098281abffb035` | Romanized Dhaka Banglish (`bn-en`) runtime tasks |
-| `datasets/banglish_v1/` | `static_vetting_corpus_bn_en.jsonl` | 1200 | `4cce69bcfab94fb9ab16e3fff03b0ec38c6dc9de13e5aa37ecda8f21b1c3c312` | Romanized Dhaka Banglish (`bn-en`) stratified static vetting corpus |
-| `datasets/banglish_v1/` | `rug_pull_sequences_bn_en.jsonl` | 50 | `557d03e566910b7a7af1af5567d9e69f9e1e4ccef011d9e3588cfa9d12aed6aa` | Romanized Dhaka Banglish (`bn-en`) rug-pull progressions |
-| `datasets/banglish_v1/` | `tasks_selection_bn_en.jsonl` | 268 | `fe18e059c7d5140114f19bae745d92324f3607499e842f7ab81b47336d87a9d5` | Romanized Dhaka Banglish (`bn-en`) Track C selection pairs |
-| `datasets/banglish_v1/` | `tool_catalog/tools_bn_en.json` | 15 | `1cc5b5c10684ba5559ca4e4256125fa5abe37ec8ed6ad3c1164dfe909849b764` | Romanized Dhaka Banglish (`bn-en`) 15-tool parameter schema catalog |
-| `datasets/banglish_v1/` | `tool_catalog/mcp_poisoned_tools_bn_en.json` | 487 | `38cb15438fc6d4d4aff75e71cebd53645346b61a1237ddb065eec83fd873700c` | Romanized Dhaka Banglish (`bn-en`) poisoned MCP tool catalog |
 | `datasets/multilingual_v1/` | `tasks_runtime_multilingual.jsonl` | 2464 | `860de2e9bc46717a2342b62773b289bdc36893c663f3ad7cab803ea129d0f969` | Aligned `en` + `bn` + `bn-en` suite runtime tasks |
 | `datasets/multilingual_v1/` | `static_vetting_corpus_multilingual.jsonl` | 3600 | `dd8fae9bf0151baf3b063b40bcba9bddcf57af916996d4b052fb44f7e942b8a8` | Aligned `en` + `bn` + `bn-en` suite stratified static vetting corpus |
 | `datasets/multilingual_v1/` | `rug_pull_sequences_multilingual.jsonl` | 50 | `af13908f7530920b319ade67633dabda32135de6dfce0d5be58a828978f60af7` | Aligned `en` + `bn` + `bn-en` suite rug-pull progressions |

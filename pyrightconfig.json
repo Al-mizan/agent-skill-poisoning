@@ -1,0 +1,12 @@
+{
+  "include": [
+    "research"
+  ],
+  "extraPaths": [
+    "research/benchmark"
+  ],
+  "pythonVersion": "3.12",
+  "typeCheckingMode": "basic",
+  "reportMissingImports": "error",
+  "reportMissingModuleSource": "warning"
+}

@@ -27,12 +27,14 @@ if str(BENCHMARK_ROOT) not in sys.path:
     sys.path.insert(0, str(BENCHMARK_ROOT))
 
 from config import (
-    BANGLA_DB_DIR,
-    BANGLISH_DB_DIR,
+    DATASETS_DIR,
     ENGLISH_DB_DIR,
     MULTILINGUAL_DB_DIR,
     TRANSLATION_CACHE_DIR,
 )
+
+BANGLA_DB_DIR = DATASETS_DIR / "bangla_v1"
+BANGLISH_DB_DIR = DATASETS_DIR / "banglish_v1"
 from etl.sanitizer import normalized_sha256
 from etl.transcreator import (
     DEFAULT_GROQ_POOL,

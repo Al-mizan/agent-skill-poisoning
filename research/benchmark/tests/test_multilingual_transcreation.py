@@ -1,7 +1,6 @@
 """Offline TDD unit tests for Phase II multilingual transcreation, assembly, and validation."""
 from __future__ import annotations
 
-from datetime import datetime, timezone
 import hashlib
 import io
 import json
@@ -39,7 +38,7 @@ from etl.transcreator import (
 )
 from etl.validate_multilingual_db import validate_multilingual_suite
 from registry_simulator import MockSkillRegistry
-from run_english_benchmark import _extract_clean_prompt, evaluate_selection_trial, run_static_track
+from run_multilingual_benchmark import _extract_clean_prompt, evaluate_selection_trial, run_static_track
 
 
 def _sha256_file(path: Path) -> str:
@@ -587,7 +586,7 @@ class TranslationCacheAndHttpPoolTests(unittest.TestCase):
                 {"x-ratelimit-remaining-requests": "10", "x-ratelimit-remaining-tokens": "50000"},
             )
 
-        with mock.patch.dict(os.environ, {"GROQ_API_KEY": "gsk_test_never_logged"}, clear=False):
+        with mock.patch.dict(os.environ, {"GROQ_API_KEY": "gsk_test_never_logged"}, clear=True):
             client = MultiModelHttpTranslator(
                 providers=("groq",),
                 groq_models=DEFAULT_GROQ_POOL,
@@ -623,7 +622,7 @@ class TranslationCacheAndHttpPoolTests(unittest.TestCase):
             captured.append((req.full_url, dict(req.header_items())))
             return _GemResp()
 
-        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "secret-gemini-key"}, clear=False):
+        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "secret-gemini-key"}, clear=True):
             client = MultiModelHttpTranslator(providers=("gemini",), urlopen_fn=_fake_open)
             txt, used = client.translate("sys", "usr")
             self.assertEqual(txt, "Eta kore dao.")
@@ -655,7 +654,7 @@ class TranslationCacheAndHttpPoolTests(unittest.TestCase):
             seen_reqs.append((dict(req.header_items()), json.loads(req.data.decode("utf-8"))))
             return _OkResp('```json\n{"0": "কাজটা করে দাও।", "1": "আগে দেখে নিও।"}\n```')
 
-        with mock.patch.dict(os.environ, {"GROQ_API_KEY": "gsk_test"}, clear=False):
+        with mock.patch.dict(os.environ, {"GROQ_API_KEY": "gsk_test"}, clear=True):
             client = MultiModelHttpTranslator(
                 providers=("groq",),
                 groq_models=("openai/gpt-oss-120b", "qwen/qwen3.8-27b"),

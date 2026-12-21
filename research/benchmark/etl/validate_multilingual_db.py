@@ -17,11 +17,13 @@ if str(BENCHMARK_ROOT) not in sys.path:
     sys.path.insert(0, str(BENCHMARK_ROOT))
 
 from config import (
-    BANGLA_DB_DIR,
-    BANGLISH_DB_DIR,
+    DATASETS_DIR,
     ENGLISH_DB_DIR,
     MULTILINGUAL_DB_DIR,
 )
+
+BANGLA_DB_DIR = DATASETS_DIR / "bangla_v1"
+BANGLISH_DB_DIR = DATASETS_DIR / "banglish_v1"
 from defenses.policy_enforcement import StaticSkillScanner
 from etl.sanitizer import (
     find_english_trigger_leaks,

@@ -1,5 +1,9 @@
 # ADR 0003: Rate-Limited Cost-Free API Evaluation Architecture
 
+> **Amended by [ADR-0025](./0025-multi-key-rotation-across-provider-quota-pools.md).** Control 2
+> ("Exponential Backoff and Jitter"), which assumed a single credential per provider, has been
+> replaced by multi-key rotation. Controls 1, 3, and 4 remain in force.
+
 ## Context
 
 Academic reproduction of LLM agent benchmarks often incurs significant cloud API costs or fails due to unmanaged request flooding against provider free tiers. For example, Groq Cloud provides free-tier access to `llama-3.3-70b-versatile`, but enforces strict limits:

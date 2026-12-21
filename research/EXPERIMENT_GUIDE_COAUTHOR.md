@@ -40,8 +40,6 @@ All benchmark datasets live at the repository root under `datasets/` and are aut
 | Folder (Host Path) | Container Mount | Contents & Role | Counts |
 |---|---|---|---|
 | `datasets/english_v1/` | `/app/datasets/english_v1` (`:ro`) | English baseline corpus, `15`-tool catalog (`tool_catalog/tools_en.json`), `487` poisoned MCP tools, and deterministic `oracles/` (`honeytokens.json`, `artifact_signatures.json`, `domain_invariants.json`) | `2,464` runtime · `11,550` static · `50` rug-pull · `268` selection |
-| `datasets/bangla_v1/` | *(host)* | Standalone Cholito Bangla (`bn`) mirror | `2,464` runtime · `1,200` static · `50` rug-pull · `268` selection |
-| `datasets/banglish_v1/` | *(host)* | Standalone Romanized Dhaka Banglish (`bn-en`) mirror | `2,464` runtime · `1,200` static · `50` rug-pull · `268` selection |
 | `datasets/multilingual_v1/` | `/app/datasets/multilingual_v1` (`:ro`) | Aligned trilingual (`en` + `bn` + `bn-en`) corpus used for cross-lingual comparison | `2,464` runtime · `3,600` static · `50` rug-pull · `268` selection |
 | `datasets/folds_v1/fold_{1..5}/` | `/app/datasets/folds_v1` (`:ro`) | Deterministic (`seed=42`) 5 randomized, stratified, disjoint folds (`Fold_i ∩ Fold_j = ∅`, union = `100%`) | Runtime: `493×4 + 492` (`100` Phase 1 clean/fold) · Rug-Pull: `10`/fold · Selection: `54×3 + 53×2` |
 | `research/results/` | `/app/results` (`:rw`) | Output directory mounted read-write from Docker: `static/` (Track A), `folds/<agent>__<model>/` (per-model fold logs), `tables/` (Markdown/JSON/LaTeX paper tables) | Generated during runs |

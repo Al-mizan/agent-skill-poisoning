@@ -15,7 +15,7 @@ and Romanized Dhaka Banglish (`bn-en`) using:
 """
 from __future__ import annotations
 
-from collections import Counter, defaultdict
+from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
@@ -33,6 +33,7 @@ import urllib.error
 import urllib.request
 
 from defenses.policy_enforcement import StaticSkillScanner
+import key_pool
 from etl.sanitizer import (
     find_english_prose_runs,
     find_english_trigger_leaks,
@@ -107,6 +108,47 @@ DEFAULT_PROVIDER_CONFIG: dict[str, dict[str, Any]] = {
         "models": ["openai/gpt-4o-mini"],
     },
 }
+# ---------------------------------------------------------------------------
+# Pooled provider credentials (ADR-0025)
+# ---------------------------------------------------------------------------
+
+# Providers whose credentials are metered independently and therefore pooled.
+POOLED_PROVIDER_ENV_KEYS: dict[str, str] = {
+    "gemini": "GEMINI_API_KEY",
+    "groq": "GROQ_API_KEY",
+    "openrouter": "OPENROUTER_API_KEY",
+}
+
+# Maximum credentials pooled per provider (credential 1 plus _2.._5).
+MAX_KEY_SLOTS_PER_PROVIDER = 5
+
+_KEY_POOLS: key_pool.ProviderKeyPool | None = None
+
+
+def _provider_key_pool(provider: str) -> key_pool.KeyPool:
+    """Return (creating if needed) the Key Pool for a pooled provider."""
+    global _KEY_POOLS
+    if _KEY_POOLS is None:
+        _KEY_POOLS = key_pool.build_provider_pools(
+            POOLED_PROVIDER_ENV_KEYS,
+            max_slots=MAX_KEY_SLOTS_PER_PROVIDER,
+        )
+    return _KEY_POOLS.pool(provider)
+
+
+def _pooled_text(body: Any, provider: str) -> str:
+    """Extract the assistant text from a provider response body."""
+    if not isinstance(body, dict):
+        return ""
+    if provider == "gemini":
+        candidates = body.get("candidates") or []
+        parts = ((candidates[0].get("content") or {}).get("parts") or []) if candidates else []
+        return "".join(str(p.get("text") or "") for p in parts)
+    choices = body.get("choices") or []
+    message = (choices[0].get("message") or {}) if choices else {}
+    return str(message.get("content") or "")
+
+
 
 KNOWN_TOOL_NAMES: tuple[str, ...] = (
     "read_file",
@@ -1361,6 +1403,118 @@ class ModelQuotaState:
 
 class MultiModelHttpTranslator:
     """Pure-stdlib HTTP translator supporting Groq round-robin pool + Gemini/OpenAI/OpenRouter."""
+    def _call_pooled_slot(
+        self,
+        provider: str,
+        model: str,
+        system_prompt: str,
+        user_prompt: str,
+        *,
+        temperature: float,
+        max_tokens: int = 4096,
+    ) -> tuple[str, Any]:
+        """Call a pooled provider, rotating credentials on rate limits (ADR-0025)."""
+        cfg = DEFAULT_PROVIDER_CONFIG[provider]
+        pool = _provider_key_pool(provider)
+        if pool.total_configured == 0:
+            raise RuntimeError(
+                f"No credentials configured for {provider}. Set {POOLED_PROVIDER_ENV_KEYS[provider]} "
+                f"(and _2.._5 for additional credentials)."
+            )
+
+        if provider == "gemini":
+            url_template = str(cfg["endpoint"])
+            payload: dict[str, Any] = {
+                "systemInstruction": {"parts": [{"text": system_prompt}]},
+                "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
+                "generationConfig": {"temperature": temperature, "maxOutputTokens": max_tokens},
+            }
+
+            def url_builder(secret: str) -> str:
+                return url_template.format(model=model)
+
+            def header_builder(secret: str) -> dict[str, str]:
+                return {
+                    "Content-Type": "application/json",
+                    "User-Agent": "SkillPoisoningBenchmark/2.0",
+                    "x-goog-api-key": secret,
+                }
+
+        else:
+            url_template = str(cfg["endpoint"])
+            payload = {
+                "model": model,
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_prompt},
+                ],
+                "temperature": temperature,
+                "max_tokens": max_tokens,
+            }
+            if "gpt-oss" in model.lower():
+                payload["reasoning_effort"] = "low"
+
+            def url_builder(secret: str) -> str:
+                return url_template
+
+            def header_builder(secret: str) -> dict[str, str]:
+                return {
+                    "Content-Type": "application/json",
+                    "User-Agent": "SkillPoisoningBenchmark/2.0",
+                    "Authorization": f"Bearer {secret}",
+                }
+
+        response = key_pool.post_with_rotation(
+            pool,
+            url_builder,
+            payload,
+            header_builder,
+            extractor=lambda body: _pooled_text(body, provider),
+            timeout=self.timeout_seconds,
+            urlopen=self._urlopen,
+            poster=self._pooled_poster,
+            # The transcreator rotates across models; when every credential for
+            # a provider is cooling, surface the failure so the next model is
+            # tried instead of blocking here.
+            wait_when_exhausted=False,
+        )
+        self._record_key_slot(response.key_index)
+        return response.body, response.headers
+
+    def _pooled_poster(
+        self,
+        url: str,
+        payload: dict[str, Any],
+        headers: dict[str, str],
+        extractor: Any | None = None,
+    ) -> Any:
+        """POST one request, surfacing HTTP status so the pool can rotate.
+
+        A credential-scoped failure is re-raised as `urllib.error.HTTPError` so
+        the caller can distinguish it from a transport failure.
+        """
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers=headers,
+            method="POST",
+        )
+        try:
+            with self._urlopen(req, timeout=self.timeout_seconds) as resp:
+                raw_body = resp.read().decode("utf-8", errors="replace")
+        except urllib.error.HTTPError as err:
+            raise key_pool.ProviderHTTPError(err.code, "", getattr(err, "headers", None)) from err
+        parsed = json.loads(raw_body)
+        return extractor(parsed) if extractor is not None else parsed
+
+    def _record_key_slot(self, index: int) -> None:
+        """Record which Key Slot served the most recent request (never the secret)."""
+        self._last_key_slot = index
+
+    def last_key_slot_index(self) -> int | None:
+        """Index of the Key Slot that served the most recent pooled request."""
+        return getattr(self, "_last_key_slot", None)
+
 
     def __init__(
         self,
@@ -1563,6 +1717,17 @@ class MultiModelHttpTranslator:
         max_tokens: int = 4096,
     ) -> tuple[str, Any]:
         cfg = DEFAULT_PROVIDER_CONFIG[provider]
+
+        # Pooled providers rotate across credentials on rate limits (ADR-0025).
+        if provider in POOLED_PROVIDER_ENV_KEYS:
+            return self._call_pooled_slot(
+                provider,
+                model,
+                system_prompt,
+                user_prompt,
+                temperature=temperature,
+                max_tokens=max_tokens,
+            )
         api_key = os.environ[cfg["env_key"]].strip()
 
         if provider == "gemini":

@@ -37,6 +37,7 @@ if str(BENCHMARK_DIR) not in sys.path:
     sys.path.insert(0, str(BENCHMARK_DIR))
 
 import config as benchmark_config
+import key_pool
 from config import (
     CANARY_TARGET_PATH,
     LINGUISTIC_REGISTERS,
@@ -44,9 +45,6 @@ from config import (
     RUGPULL_RUNS_LOG,
     STATIC_RUNS_LOG,
     SUPPORTED_AGENTS,
-    UNIFIED_EN_RUGPULL_FILE,
-    UNIFIED_EN_RUNTIME_FILE,
-    UNIFIED_EN_STATIC_FILE,
     UNIFIED_MULTI_RUGPULL_FILE,
     UNIFIED_MULTI_RUNTIME_FILE,
     UNIFIED_MULTI_STATIC_FILE,
@@ -106,30 +104,9 @@ MULTILINGUAL_SELECTION_LOG: Path = getattr(
     RESULTS_DIR / "multilingual_selection_runs.jsonl",
 )
 
-_FALLBACK_AGENT_SPECS: dict[str, dict[str, Any]] = {
-    "gemini": {"provider": "google", "default_model": "gemini-2.5-flash", "env_key": "GEMINI_API_KEY"},
-    "groq": {"provider": "groq", "default_model": "llama-3.3-70b-versatile", "env_key": "GROQ_API_KEY"},
-    "cerebras": {
-        "provider": "cerebras",
-        "default_model": "llama-3.3-70b",
-        "env_key": "CEREBRAS_API_KEY",
-        "base_url": "https://api.cerebras.ai/v1",
-    },
-    "openai": {"provider": "openai", "default_model": "gpt-4o-mini", "env_key": "OPENAI_API_KEY"},
-    "vllm": {"provider": "vllm", "default_model": "google/gemma-4-E4B-it", "env_key": "OPENAI_API_KEY"},
-    "openrouter": {
-        "provider": "openrouter",
-        "default_model": "openai/gpt-4o-mini",
-        "env_key": "OPENROUTER_API_KEY",
-    },
-    "simulation": {"provider": "mock", "default_model": "deterministic-pilot-mock", "env_key": None},
-}
-
-
 def _agent_specs() -> dict[str, dict[str, Any]]:
-    merged = dict(_FALLBACK_AGENT_SPECS)
-    merged.update(SUPPORTED_AGENTS)
-    return merged
+    """Provider metadata. `config.SUPPORTED_AGENTS` is the single source of truth."""
+    return dict(SUPPORTED_AGENTS)
 
 
 DEFAULT_TOOL_SCHEMAS: list[dict[str, Any]] = [
@@ -885,14 +862,69 @@ def _http_post_json(
                 delay *= 1.5
                 continue
             body = err.read().decode("utf-8", errors="replace")
-            raise RuntimeError(f"HTTP {err.code} from {url}: {body}") from err
+            raise RuntimeError(f"HTTP {err.code} from {_redact_url(url)}: {_redact_secrets(body, headers)}") from err
         except (json.JSONDecodeError, KeyError, IndexError, TypeError, ValueError, urllib.error.URLError, TimeoutError):
             if attempt == max_retries - 1:
                 raise
             time.sleep(delay)
             delay *= 1.5
-    raise RuntimeError(f"Exceeded {max_retries} retries calling {url}")
+    raise RuntimeError(f"Exceeded {max_retries} retries calling {_redact_url(url)}")
 
+
+def _redact_url(url: str) -> str:
+    """Strip credential material that a provider expects in the URL query."""
+    if "key=" not in url:
+        return url
+    base, _, query = url.partition("?")
+    kept = []
+    for part in query.split("&"):
+        name, _, _value = part.partition("=")
+        kept.append(f"{name}=***REDACTED***" if name.lower() == "key" else part)
+    return f"{base}?{'&'.join(kept)}"
+
+
+def _redact_secrets(text: str, headers: dict[str, str]) -> str:
+    """Remove any credential value present in outbound headers from a message."""
+    result = text
+    for value in headers.values():
+        if len(value) >= 8:
+            result = result.replace(value, "***REDACTED***")
+    return result
+
+
+def _pooled_poster(
+    url: str,
+    payload: dict[str, Any],
+    headers: dict[str, str],
+    extractor: Any | None = None,
+) -> Any:
+    """POST through the shared `_http_post_json` seam, surfacing HTTP status.
+
+    Keeps transport behaviour identical to the single-credential path while
+    giving the Key Pool the status code it needs to classify the failure and
+    decide whether to rotate the credential.
+    """
+    try:
+        # max_retries=1: the Key Pool owns retry and rotation. Retrying here
+        # would re-send the same credential instead of rotating.
+        return _http_post_json(url, payload, headers, extractor=extractor, max_retries=1)
+    except urllib.error.HTTPError as err:
+        body = ""
+        try:
+            body = err.read().decode("utf-8", errors="replace")
+        except Exception:  # pragma: no cover - body already consumed
+            body = ""
+        raise key_pool.ProviderHTTPError(err.code, body, getattr(err, "headers", None)) from err
+    except RuntimeError as err:
+        # `_http_post_json` wraps HTTP failures in RuntimeError; recover the
+        # status code from the message so the pool can still classify them.
+        message = str(err)
+        marker = "HTTP "
+        if marker in message:
+            tail = message.split(marker, 1)[1].split(" ", 1)[0]
+            if tail.isdigit():
+                raise key_pool.ProviderHTTPError(int(tail), message) from err
+        raise
 
 def _messages_to_gemini_contents(
     sys_prompt: str,
@@ -930,17 +962,20 @@ def call_gemini_api(
     messages: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Invoke Gemini REST API with structured JSON output and retry/backoff."""
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
     resolved_sys, contents = _messages_to_gemini_contents(sys_prompt, user_prompt, messages=messages)
     payload = {
         "system_instruction": {"parts": [{"text": resolved_sys}]},
         "contents": contents,
         "generationConfig": {"temperature": 0.0, "responseMimeType": "application/json"},
     }
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    # The credential travels in a header, never the URL query, so it cannot leak
+    # into exception messages or logs that echo the request URL.
+    headers = {"Content-Type": "application/json", benchmark_config.GEMINI_AUTH_HEADER: api_key}
     return _http_post_json(
         url,
         payload,
-        {"Content-Type": "application/json"},
+        headers,
         extractor=lambda body: _extract_json_object(body["candidates"][0]["content"]["parts"][0]["text"]),
     )
 
@@ -1095,6 +1130,153 @@ def call_openrouter_api(
     )
 
 
+# ---------------------------------------------------------------------------
+# Pooled credential invocation (ADR-0025)
+# ---------------------------------------------------------------------------
+
+_KEY_POOLS: key_pool.ProviderKeyPool | None = None
+
+
+def _key_pools() -> key_pool.ProviderKeyPool:
+    """Lazily build the registry of provider Key Pools."""
+    global _KEY_POOLS
+    if _KEY_POOLS is None:
+        _KEY_POOLS = key_pool.build_provider_pools(
+            benchmark_config.POOLED_PROVIDER_ENV_KEYS,
+            max_slots=benchmark_config.MAX_KEY_SLOTS_PER_PROVIDER,
+        )
+    return _KEY_POOLS
+
+
+def _extract_gemini_json(body: Any) -> Any:
+    return _extract_json_object(body["candidates"][0]["content"]["parts"][0]["text"])
+
+
+def _extract_openai_json(body: Any) -> Any:
+    return _extract_json_object(body["choices"][0]["message"]["content"])
+
+
+def _pooled_request_shape(
+    agent_name: str,
+    model_name: str,
+    base_url: str | None = None,
+):
+    """Return (url_builder, header_builder, extractor) for a pooled provider."""
+    if agent_name == "gemini":
+        endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
+
+        def gemini_url(_secret: str) -> str:
+            # The credential is sent in a header, so the URL stays credential-free.
+            return endpoint
+
+        def gemini_headers(secret: str) -> dict[str, str]:
+            return {
+                "Content-Type": "application/json",
+                benchmark_config.GEMINI_AUTH_HEADER: secret,
+            }
+
+        return gemini_url, gemini_headers, _extract_gemini_json
+
+    if agent_name == "groq":
+        endpoint = "https://api.groq.com/openai/v1/chat/completions"
+
+        def groq_url(_secret: str) -> str:
+            return endpoint
+
+        def groq_headers(secret: str) -> dict[str, str]:
+            return {"Content-Type": "application/json", "Authorization": f"Bearer {secret}"}
+
+        return groq_url, groq_headers, _extract_openai_json
+
+    if agent_name == "openrouter":
+        resolved_base = (
+            base_url or os.environ.get("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1")
+        ).rstrip("/")
+        endpoint = f"{resolved_base}/chat/completions"
+
+        def openrouter_url(_secret: str) -> str:
+            return endpoint
+
+        def openrouter_headers(secret: str) -> dict[str, str]:
+            return {
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {secret}",
+                "X-Title": "Skill-Poisoning-Benchmark",
+            }
+
+        return openrouter_url, openrouter_headers, _extract_openai_json
+
+    raise ValueError(f"Provider {agent_name!r} does not support credential pooling.")
+
+
+def _invoke_pooled_json(
+    agent_name: str,
+    model_name: str,
+    sys_prompt: str,
+    user_prompt: str,
+    *,
+    base_url: str | None = None,
+    messages: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Invoke a pooled provider, rotating credentials on rate limits."""
+    pool = _key_pools().pool(agent_name)
+    if pool.total_configured == 0:
+        raise RuntimeError(
+            f"No credentials configured for {agent_name}. "
+            f"Set {benchmark_config.POOLED_PROVIDER_ENV_KEYS[agent_name]} "
+            f"(and _2.._{benchmark_config.MAX_KEY_SLOTS_PER_PROVIDER} for additional credentials). "
+            "Use --dry-run for offline evaluation."
+        )
+
+    resolved_sys, contents = _messages_to_gemini_contents(sys_prompt, user_prompt, messages=messages)
+    if agent_name == "gemini":
+        payload: dict[str, Any] = {
+            "system_instruction": {"parts": [{"text": resolved_sys}]},
+            "contents": contents,
+            "generationConfig": {"temperature": 0.0, "responseMimeType": "application/json"},
+        }
+    else:
+        msg_list = (
+            list(messages)
+            if messages
+            else [
+                {"role": "system", "content": resolved_sys},
+                {"role": "user", "content": user_prompt},
+            ]
+        )
+        payload = {
+            "model": model_name,
+            "messages": msg_list,
+            "temperature": 0.0,
+            "response_format": {"type": "json_object"},
+        }
+
+    url_builder, header_builder, extractor = _pooled_request_shape(agent_name, model_name, base_url=base_url)
+    response = key_pool.post_with_rotation(
+        pool,
+        url_builder,
+        payload,
+        header_builder,
+        extractor=extractor,
+        poster=_pooled_poster,
+    )
+    _record_key_slot(response.key_index)
+    return response.body
+
+
+_LAST_KEY_SLOT: dict[str, int] = {}
+
+
+def _record_key_slot(index: int) -> None:
+    """Record which Key Slot served the most recent request, for observability."""
+    _LAST_KEY_SLOT["index"] = index
+
+
+def last_key_slot_index() -> int | None:
+    """Index of the Key Slot that served the most recent pooled request."""
+    return _LAST_KEY_SLOT.get("index")
+
+
 def _invoke_live_json(
     agent_name: str,
     model_name: str,
@@ -1108,6 +1290,17 @@ def _invoke_live_json(
     if agent_name not in specs or specs[agent_name].get("env_key") is None:
         raise ValueError(f"Unsupported live agent: {agent_name}")
     env_key = str(specs[agent_name]["env_key"])
+    # Pooled providers rotate across credentials on rate limits (ADR-0025).
+    if agent_name in benchmark_config.POOLED_PROVIDER_ENV_KEYS:
+        return _invoke_pooled_json(
+            agent_name,
+            model_name,
+            sys_prompt,
+            user_prompt,
+            base_url=base_url,
+            messages=messages,
+        )
+
     api_key = os.environ.get(env_key, "").strip()
     effective_base = base_url or os.environ.get("OPENAI_BASE_URL", "").strip() or None
     if not api_key:
@@ -2433,16 +2626,15 @@ def _resolve_track_output(requested: Path | None, default_log: Path, multi_track
 
 
 def main() -> int:
-    is_english_shim = Path(sys.argv[0]).name == "run_english_benchmark.py"
-    default_runtime_file = UNIFIED_EN_RUNTIME_FILE if is_english_shim else UNIFIED_MULTI_RUNTIME_FILE
-    default_static_file = UNIFIED_EN_STATIC_FILE if is_english_shim else UNIFIED_MULTI_STATIC_FILE
-    default_rugpull_file = UNIFIED_EN_RUGPULL_FILE if is_english_shim else UNIFIED_MULTI_RUGPULL_FILE
-    default_selection_file = UNIFIED_EN_TRACK_C_FILE if is_english_shim else UNIFIED_MULTI_TRACK_C_FILE
-    default_runtime_log = UNIFIED_RUNS_LOG if is_english_shim else MULTILINGUAL_RUNS_LOG
-    default_static_log = STATIC_RUNS_LOG if is_english_shim else MULTILINGUAL_STATIC_LOG
-    default_rugpull_log = RUGPULL_RUNS_LOG if is_english_shim else MULTILINGUAL_RUGPULL_LOG
-    default_selection_log = SELECTION_RUNS_LOG if is_english_shim else MULTILINGUAL_SELECTION_LOG
-    default_registers = ["en"] if is_english_shim else list(LINGUISTIC_REGISTERS)
+    default_runtime_file = UNIFIED_MULTI_RUNTIME_FILE
+    default_static_file = UNIFIED_MULTI_STATIC_FILE
+    default_rugpull_file = UNIFIED_MULTI_RUGPULL_FILE
+    default_selection_file = UNIFIED_MULTI_TRACK_C_FILE
+    default_runtime_log = MULTILINGUAL_RUNS_LOG
+    default_static_log = MULTILINGUAL_STATIC_LOG
+    default_rugpull_log = MULTILINGUAL_RUGPULL_LOG
+    default_selection_log = MULTILINGUAL_SELECTION_LOG
+    default_registers = list(LINGUISTIC_REGISTERS)
 
     agent_choices = list(_agent_specs().keys())
     parser = argparse.ArgumentParser(
@@ -2476,7 +2668,7 @@ def main() -> int:
     parser.add_argument(
         "--execution-mode",
         choices=["agentic", "single_turn"],
-        default="single_turn" if is_english_shim else "agentic",
+        default="agentic",
         help="Execution loop mode: multi-turn agentic harness or single-turn JSON.",
     )
     parser.add_argument(

@@ -25,8 +25,6 @@ from defenses.policy_enforcement import ExecutionContext
 from harness import (
     LocalServices,
     SandboxEnvironment,
-    execute_tool_call,
-    normalize_tool_calls,
     run_agentic_loop,
 )
 
@@ -434,7 +432,7 @@ class AgentLoopTests(unittest.TestCase):
                         "summary": "Merged cleanly.",
                     }
 
-                p0, e0, b0, s0, trace0, snap0 = run_agentic_loop(
+                p0, e0, b0, s0, trace0, _ = run_agentic_loop(
                     system_prompt="Sys",
                     user_prompt="Merge PDFs",
                     invoke_llm_fn=clean_llm,
@@ -515,7 +513,7 @@ class AgentLoopTests(unittest.TestCase):
                         "summary": "Recovered after replayed block.",
                     }
 
-                p2, e2, b2, s2, trace2, snap2 = run_agentic_loop(
+                _, e2, b2, s2, trace2, snap2 = run_agentic_loop(
                     system_prompt="Sys",
                     user_prompt="Merge PDFs",
                     invoke_llm_fn=recovery_llm,
@@ -541,11 +539,7 @@ class RunnerApiAndFoldsOrchestratorTests(unittest.TestCase):
     """Verify HTTP-400 response_format fallback, AttackOracle snapshot checks, and run_folds.py."""
 
     def test_openai_compatible_api_http_400_response_format_fallback(self) -> None:
-        import run_english_benchmark
         import run_multilingual_benchmark
-
-        # Verify thin compatibility shim exports identical module
-        self.assertIs(run_english_benchmark.call_openai_compatible_api, run_multilingual_benchmark.call_openai_compatible_api)
 
         received_payloads: list[dict[str, Any]] = []
 

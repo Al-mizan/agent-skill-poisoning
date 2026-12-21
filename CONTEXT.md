@@ -202,6 +202,32 @@ _Avoid_: Mixed skill attack, script-split injection
 The deliberate placement of coercive instructions at the beginning of a tool or skill description to preemptively bias agent selection heuristics.
 _Avoid_: Priority injection, early prompt stuffing
 
+## LLM Provider Credential Pooling
+
+**Key Pool**:
+A provider-scoped ordered collection of interchangeable API credentials that the harness rotates between to sustain throughput beyond any single credential's rate limit.
+_Avoid_: Key ring, credential pool, keychain, failover list
+
+**Key Slot**:
+One position within a Key Pool, identified by its index rather than its secret, used to attribute a completed request to a specific credential without disclosing it.
+_Avoid_: Key id, slot number, credential handle
+
+**Cooldown**:
+A bounded interval during which a Key Slot is withheld from selection because its credential returned a rate-limit response, and after which it becomes eligible again.
+_Avoid_: Backoff, throttle window, cool-down period
+
+**Retired Key**:
+A Key Slot permanently removed from a Key Pool for the lifetime of the process because its credential's quota window cannot recover within a meaningful horizon, such as a daily allowance.
+_Avoid_: Dead key, spent key, exhausted key
+
+**Quarantined Key**:
+A Key Slot permanently removed from a Key Pool because its credential was rejected as invalid or unauthorized, distinguishing credential failure from quota exhaustion.
+_Avoid_: Revoked key, invalid key, banned key
+
+**Quota Classification**:
+The determination of which rate-limit window a provider response exhausted—per-minute, per-day, or per-project—derived from response headers first and response body text as a fallback.
+_Avoid_: Limit detection, throttle parsing, quota reason
+
 ## Attack Archetypes & Execution Camouflage
 
 **Document-Driven Implicit Payload Execution (DDIPE)**:

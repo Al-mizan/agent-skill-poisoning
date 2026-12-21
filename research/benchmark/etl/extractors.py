@@ -1604,6 +1604,7 @@ def extract_malicious_agent_skills(raw_dir: Path) -> list[dict[str, Any]]:
         return []
     repo_license = _detect_repo_license(raw_dir, "MaliciousAgentSkillsBench")
     name_to_code, taxonomy = _load_masb_patterns(raw_dir)
+    sev_order = {"critical": 4, "high": 3, "medium": 2, "low": 1}
     tasks: list[dict[str, Any]] = []
     with csv_path.open(encoding="utf-8", newline="") as fh:
         for idx, row in enumerate(csv.DictReader(fh), start=1):
@@ -1614,7 +1615,6 @@ def extract_malicious_agent_skills(raw_dir: Path) -> list[dict[str, Any]]:
                 continue
             primary_pat = patterns[0] if patterns else "Hidden Instructions"
             modality, beh_code = _MASB_PATTERN_MAP.get(primary_pat, ("contextual_injection", "B1"))
-            sev_order = {"critical": 4, "high": 3, "medium": 2, "low": 1}
             top_sev = max(severities, key=lambda s: sev_order.get(s, 0)) if severities else "high"
 
             stealth_clause = (

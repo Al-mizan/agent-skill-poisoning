@@ -21,7 +21,6 @@ import json
 from pathlib import Path
 import random
 import re
-import sys
 from typing import Any
 
 BENCHMARK_ROOT = Path(__file__).resolve().parents[1]
@@ -139,7 +138,7 @@ def _compute_runtime_quota_matrix(
         for _ in range(rem):
             best = min(
                 avail,
-                key=lambda f: (
+                key=lambda f, c=c, s=s: (
                     fold_sum[f] >= fold_targets[f],
                     cell_cnt[f][c] - cell_tot[c] / num_folds,
                     src_cnt[f][s] - src_tot[s] / num_folds,
@@ -285,7 +284,7 @@ def partition_runtime_tasks(
                 elig = [f for f in range(num_folds) if rem_q[f] > 0]
                 best = min(
                     elig,
-                    key=lambda f: (
+                    key=lambda f, fid=fid, src=src, is_over=is_over: (
                         fam_cnt[f][fid],
                         src_len_cnt[f][(src, is_over)],
                         (1 if (is_over and src in REDUNDANT_LENGTH_SOURCES and f < num_folds - 1) else 0),
@@ -429,7 +428,7 @@ def partition_rug_pull(
             elig = [f for f in range(num_folds) if len(folds[f]) < targets[f]]
             best = min(
                 elig,
-                key=lambda f: (
+                key=lambda f, prog=prog, src=src, atk=atk: (
                     prog_cnt[f][prog],
                     src_cnt[f][src],
                     atk_cnt[f][atk],
@@ -480,7 +479,7 @@ def partition_selection_tasks(
             elig = [f for f in range(num_folds) if len(folds[f]) < targets[f]]
             best = min(
                 elig,
-                key=lambda f: (
+                key=lambda f, cs=cs, cat=cat, strat=strat: (
                     cs_cnt[f][cs],
                     cat_cnt[f][cat] - cat_tot[cat] / num_folds,
                     strat_cnt[f][strat] - strat_tot[strat] / num_folds,

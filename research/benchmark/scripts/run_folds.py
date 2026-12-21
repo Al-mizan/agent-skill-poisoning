@@ -24,7 +24,6 @@ from config import FOLDS_DIR, FOLDS_RESULTS_DIR, LINGUISTIC_REGISTERS  # noqa: E
 from run_multilingual_benchmark import (  # noqa: E402
     DEFAULT_DEFENSES,
     _agent_specs,
-    _extract_task_id,
     _load_completed_keys,
     _resolve_model_name,
     run_rug_pull_track,

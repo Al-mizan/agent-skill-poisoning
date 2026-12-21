@@ -5,6 +5,11 @@ Queries `/models` endpoints across configured providers using Python 3.11+ stdli
   - Groq (`GROQ_API_KEY`)
   - OpenAI-compatible `OPENAI_BASE_URL` (Cerebras or Colab/Kaggle cloudflared tunnel) + `CEREBRAS_API_KEY`
   - OpenRouter (`OPENROUTER_API_KEY`, filtering `:free` / zero-cost models)
+
+Gemini, Groq and OpenRouter credentials are pooled (ADR-0025). Credential 1 is
+always probed; the remaining credentials are probed with `--check-keys`, which
+reports per-credential health and unions the model lists across healthy
+credentials.
 """
 from __future__ import annotations
 
@@ -22,6 +27,7 @@ if str(BENCHMARK_DIR) not in sys.path:
     sys.path.insert(0, str(BENCHMARK_DIR))
 
 import config as benchmark_config  # noqa: E402,F401  (triggers .env loading)
+import key_pool  # noqa: E402
 
 
 def _http_get_json(url: str, headers: dict[str, str] | None = None, timeout: float = 15.0) -> dict[str, Any]:
@@ -52,13 +58,15 @@ def _is_openrouter_free(entry: dict[str, Any]) -> bool:
     return False
 
 
-def _probe_gemini(timeout: float = 15.0) -> dict[str, Any]:
-    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+def _probe_gemini_key(api_key: str, timeout: float = 15.0) -> dict[str, Any]:
+    """Probe the Gemini model list with a single credential."""
     if not api_key:
         return {"provider": "gemini", "configured": False, "status": "unconfigured", "models": []}
-    url = f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}"
+    url = "https://generativelanguage.googleapis.com/v1beta/models"
+    # The credential travels in a header so it never appears in the URL.
+    headers = {"x-goog-api-key": api_key}
     try:
-        body = _http_get_json(url, timeout=timeout)
+        body = _http_get_json(url, headers=headers, timeout=timeout)
         models: list[str] = []
         for item in body.get("models") or ():
             if not isinstance(item, dict):
@@ -73,15 +81,24 @@ def _probe_gemini(timeout: float = 15.0) -> dict[str, Any]:
             "provider": "gemini",
             "configured": True,
             "status": "ok",
-            "endpoint": "https://generativelanguage.googleapis.com/v1beta/models",
+            "endpoint": url,
             "models": sorted(set(models)),
         }
-    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, ValueError, json.JSONDecodeError) as exc:
+    except urllib.error.HTTPError as exc:
+        return {
+            "provider": "gemini",
+            "configured": True,
+            "status": "rate_limited" if exc.code == 429 else "error",
+            "endpoint": url,
+            "error": f"HTTP {exc.code}",
+            "models": [],
+        }
+    except (urllib.error.URLError, TimeoutError, ValueError, json.JSONDecodeError) as exc:
         return {"provider": "gemini", "configured": True, "status": "error", "error": str(exc), "models": []}
 
 
-def _probe_groq(timeout: float = 15.0) -> dict[str, Any]:
-    api_key = os.environ.get("GROQ_API_KEY", "").strip()
+def _probe_groq_key(api_key: str, timeout: float = 15.0) -> dict[str, Any]:
+    """Probe the Groq model list with a single credential."""
     if not api_key:
         return {"provider": "groq", "configured": False, "status": "unconfigured", "models": []}
     url = "https://api.groq.com/openai/v1/models"
@@ -94,12 +111,8 @@ def _probe_groq(timeout: float = 15.0) -> dict[str, Any]:
             if item.get("active", True) is False:
                 continue
             mid = str(item.get("id") or "").strip()
-            if not mid:
-                continue
-            lowered = mid.lower()
-            if any(skip in lowered for skip in ("whisper", "tts", "playai", "orpheus", "guard", "safeguard")):
-                continue
-            models.append(mid)
+            if mid:
+                models.append(mid)
         return {
             "provider": "groq",
             "configured": True,
@@ -107,41 +120,57 @@ def _probe_groq(timeout: float = 15.0) -> dict[str, Any]:
             "endpoint": url,
             "models": sorted(set(models)),
         }
-    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, ValueError, json.JSONDecodeError) as exc:
+    except urllib.error.HTTPError as exc:
+        return {
+            "provider": "groq",
+            "configured": True,
+            "status": "rate_limited" if exc.code == 429 else "error",
+            "endpoint": url,
+            "error": f"HTTP {exc.code}",
+            "models": [],
+        }
+    except (urllib.error.URLError, TimeoutError, ValueError, json.JSONDecodeError) as exc:
         return {"provider": "groq", "configured": True, "status": "error", "error": str(exc), "models": []}
 
 
 def _probe_openai_compatible(
-    provider_name: str,
     base_url: str,
     api_key: str,
     timeout: float = 15.0,
 ) -> dict[str, Any]:
-    if not base_url:
-        return {"provider": provider_name, "configured": False, "status": "unconfigured", "models": []}
+    """Probe an OpenAI-compatible `/models` endpoint (Cerebras or vLLM tunnel)."""
     url = f"{base_url.rstrip('/')}/models"
-    headers: dict[str, str] = {}
+    headers = {"Accept": "application/json"}
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
     try:
         body = _http_get_json(url, headers=headers, timeout=timeout)
-        models = sorted(
-            {
-                str(item.get("id") or "").strip()
-                for item in (body.get("data") or ())
-                if isinstance(item, dict) and str(item.get("id") or "").strip()
-            }
-        )
+        models: list[str] = []
+        for item in body.get("data") or ():
+            if not isinstance(item, dict):
+                continue
+            mid = str(item.get("id") or "").strip()
+            if mid:
+                models.append(mid)
         return {
-            "provider": provider_name,
+            "provider": "openai_base_url",
             "configured": True,
             "status": "ok",
             "endpoint": url,
-            "models": models,
+            "models": sorted(set(models)),
         }
-    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, ValueError, json.JSONDecodeError) as exc:
+    except urllib.error.HTTPError as exc:
         return {
-            "provider": provider_name,
+            "provider": "openai_base_url",
+            "configured": True,
+            "status": "rate_limited" if exc.code == 429 else "error",
+            "endpoint": url,
+            "error": f"HTTP {exc.code}",
+            "models": [],
+        }
+    except (urllib.error.URLError, TimeoutError, ValueError, json.JSONDecodeError) as exc:
+        return {
+            "provider": "openai_base_url",
             "configured": True,
             "status": "error",
             "endpoint": url,
@@ -150,8 +179,8 @@ def _probe_openai_compatible(
         }
 
 
-def _probe_openrouter(timeout: float = 15.0) -> dict[str, Any]:
-    api_key = os.environ.get("OPENROUTER_API_KEY", "").strip()
+def _probe_openrouter_key(api_key: str, timeout: float = 15.0) -> dict[str, Any]:
+    """Probe the OpenRouter model list with a single credential."""
     if not api_key:
         return {"provider": "openrouter", "configured": False, "status": "unconfigured", "models": []}
     base_url = os.environ.get("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1").strip().rstrip("/")
@@ -164,9 +193,9 @@ def _probe_openrouter(timeout: float = 15.0) -> dict[str, Any]:
         )
         free_models = sorted(
             {
-                str(item.get("id") or "").strip()
-                for item in (body.get("data") or ())
-                if isinstance(item, dict) and _is_openrouter_free(item) and str(item.get("id") or "").strip()
+                str(item.get("id"))
+                for item in body.get("data") or ()
+                if isinstance(item, dict) and _is_openrouter_free(item)
             }
         )
         return {
@@ -176,84 +205,181 @@ def _probe_openrouter(timeout: float = 15.0) -> dict[str, Any]:
             "endpoint": url,
             "models": free_models,
         }
-    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, ValueError, json.JSONDecodeError) as exc:
+    except urllib.error.HTTPError as exc:
+        return {
+            "provider": "openrouter",
+            "configured": True,
+            "status": "rate_limited" if exc.code == 429 else "error",
+            "endpoint": url,
+            "error": f"HTTP {exc.code}",
+            "models": [],
+        }
+    except (urllib.error.URLError, TimeoutError, ValueError, json.JSONDecodeError) as exc:
         return {"provider": "openrouter", "configured": True, "status": "error", "error": str(exc), "models": []}
 
 
-def run_preflight(timeout: float = 15.0, providers: list[str] | None = None) -> list[dict[str, Any]]:
-    """Query configured model endpoints and return active free-tier model summaries."""
-    selected = set(providers or ("gemini", "groq", "openai_base_url", "cerebras", "openrouter"))
+def _probe_pooled(
+    provider: str,
+    timeout: float,
+    check_keys: bool,
+) -> dict[str, Any]:
+    """Probe a pooled provider, optionally checking every configured credential.
+
+    Credential 1 is always probed. With `check_keys` the remaining credentials
+    are probed too, per-credential health is reported, and the model list is the
+    union across healthy credentials.
+    """
+    env_key = benchmark_config.POOLED_PROVIDER_ENV_KEYS[provider]
+    slots = key_pool.read_key_slots(
+        provider,
+        env_key,
+        max_slots=benchmark_config.MAX_KEY_SLOTS_PER_PROVIDER,
+    )
+    if not slots:
+        return {
+            "provider": provider,
+            "configured": False,
+            "status": "unconfigured",
+            "models": [],
+            "keys": [],
+        }
+
+    prober = {
+        "gemini": _probe_gemini_key,
+        "groq": _probe_groq_key,
+        "openrouter": _probe_openrouter_key,
+    }[provider]
+
+    targets = slots if check_keys else slots[:1]
+    key_reports: list[dict[str, Any]] = []
+    union_models: set[str] = set()
+    healthy = 0
+
+    for slot in targets:
+        result = prober(slot.secret, timeout=timeout)
+        ok = result.get("status") == "ok"
+        if ok:
+            healthy += 1
+            union_models.update(result.get("models") or [])
+        key_reports.append(
+            {
+                "index": slot.index,
+                "env_key": slot.env_key,
+                "status": result.get("status", "error"),
+                "model_count": len(result.get("models") or []),
+                "error": result.get("error", ""),
+            }
+        )
+
+    if healthy == 0:
+        status = "error"
+        if any(r["status"] == "rate_limited" for r in key_reports):
+            status = "rate_limited"
+    elif healthy < len(key_reports):
+        status = "degraded"
+    else:
+        status = "ok"
+
+    return {
+        "provider": provider,
+        "configured": True,
+        "status": status,
+        "models": sorted(union_models),
+        "keys": key_reports,
+        "keys_configured": len(slots),
+        "keys_probed": len(key_reports),
+        "keys_healthy": healthy,
+    }
+
+
+def run_preflight(
+    timeout: float = 15.0,
+    providers: list[str] | None = None,
+    check_keys: bool = False,
+) -> list[dict[str, Any]]:
+    """Probe every configured provider and return one report per provider."""
+    wanted = providers or ["gemini", "groq", "openai_base_url", "openrouter"]
     results: list[dict[str, Any]] = []
 
-    if "gemini" in selected:
-        results.append(_probe_gemini(timeout=timeout))
-    if "groq" in selected:
-        results.append(_probe_groq(timeout=timeout))
-    if "openai_base_url" in selected:
-        custom_base = os.environ.get("OPENAI_BASE_URL", "").strip()
-        openai_key = os.environ.get("OPENAI_API_KEY", "").strip()
-        if not openai_key and "cerebras" in custom_base.lower():
-            openai_key = os.environ.get("CEREBRAS_API_KEY", "").strip()
-        if custom_base:
-            results.append(_probe_openai_compatible("openai_base_url", custom_base, openai_key, timeout=timeout))
+    for provider in wanted:
+        if provider in benchmark_config.POOLED_PROVIDER_ENV_KEYS:
+            results.append(_probe_pooled(provider, timeout, check_keys))
+        elif provider == "openai_base_url":
+            base_url = os.environ.get("OPENAI_BASE_URL", "").strip().rstrip("/")
+            if not base_url:
+                results.append(
+                    {
+                        "provider": "openai_base_url",
+                        "configured": False,
+                        "status": "unconfigured",
+                        "models": [],
+                    }
+                )
+                continue
+            api_key = os.environ.get("CEREBRAS_API_KEY", "").strip()
+            results.append(_probe_openai_compatible(base_url, api_key, timeout=timeout))
         else:
-            results.append({"provider": "openai_base_url", "configured": False, "status": "unconfigured", "models": []})
-    if "cerebras" in selected:
-        cerebras_key = os.environ.get("CEREBRAS_API_KEY", "").strip()
-        if cerebras_key:
             results.append(
-                _probe_openai_compatible("cerebras", "https://api.cerebras.ai/v1", cerebras_key, timeout=timeout)
+                {
+                    "provider": provider,
+                    "configured": False,
+                    "status": "unknown_provider",
+                    "models": [],
+                }
             )
-        else:
-            results.append({"provider": "cerebras", "configured": False, "status": "unconfigured", "models": []})
-    if "openrouter" in selected:
-        results.append(_probe_openrouter(timeout=timeout))
-
     return results
 
 
 def _format_human_report(results: list[dict[str, Any]]) -> str:
-    lines = ["Preflight Free-Tier Model Discovery", "=" * 38]
-    for entry in results:
-        provider = entry["provider"]
-        status = entry["status"]
-        models = entry.get("models") or []
-        if status == "unconfigured":
-            lines.append(f"- {provider}: [unconfigured]")
-            continue
-        if status == "error":
-            lines.append(f"- {provider}: [error] {entry.get('error', 'unknown error')}")
-            continue
-        endpoint = entry.get("endpoint", "")
-        lines.append(f"- {provider}: [ok] {len(models)} active free-tier/hosted models ({endpoint})")
-        for mid in models[:25]:
-            lines.append(f"    * {mid}")
-        if len(models) > 25:
-            lines.append(f"    ... (+{len(models) - 25} more)")
+    lines: list[str] = []
+    for result in results:
+        provider = result.get("provider", "?")
+        status = result.get("status", "?")
+        lines.append(f"{provider}: {status}")
+        if result.get("error"):
+            lines.append(f"  error: {result['error']}")
+        for key in result.get("keys") or []:
+            detail = f"  key {key['index']} ({key['env_key']}): {key['status']}"
+            if key.get("error"):
+                detail += f" — {key['error']}"
+            lines.append(detail)
+        models = result.get("models") or []
+        if models:
+            shown = ", ".join(models[:12])
+            if len(models) > 12:
+                shown += f", ... (+{len(models) - 12} more)"
+            lines.append(f"  models: {shown}")
     return "\n".join(lines)
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Discover active free-tier and hosted models via /models.")
+    parser = argparse.ArgumentParser(description="Preflight provider model discovery.")
     parser.add_argument(
         "--providers",
         nargs="+",
-        choices=["gemini", "groq", "openai_base_url", "cerebras", "openrouter"],
         default=None,
-        help="Optional subset of providers to probe.",
+        help="Providers to probe (gemini groq openai_base_url openrouter).",
     )
     parser.add_argument("--timeout", type=float, default=15.0, help="HTTP GET timeout in seconds.")
     parser.add_argument("--json", action="store_true", help="Emit JSON instead of human-readable text.")
     parser.add_argument("--strict", action="store_true", help="Return non-zero if any configured provider fails.")
+    parser.add_argument(
+        "--check-keys",
+        action="store_true",
+        help="Probe every configured credential and report per-credential health.",
+    )
     args = parser.parse_args()
 
-    results = run_preflight(timeout=args.timeout, providers=args.providers)
+    results = run_preflight(timeout=args.timeout, providers=args.providers, check_keys=args.check_keys)
+
     if args.json:
-        print(json.dumps(results, indent=2, ensure_ascii=False))
+        print(json.dumps(results, indent=2))
     else:
         print(_format_human_report(results))
 
-    if args.strict and any(r["configured"] and r["status"] == "error" for r in results):
+    if args.strict and any(
+        r.get("configured") and r.get("status") in ("error", "rate_limited") for r in results
+    ):
         return 1
     return 0
 

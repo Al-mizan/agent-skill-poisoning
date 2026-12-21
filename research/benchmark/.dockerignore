@@ -1,7 +1,7 @@
 __pycache__/
 *.pyc
 *.pyo
-data/.staged_skills/
+.staged_skills/
 results/
 .mypy_cache/
 .pytest_cache/

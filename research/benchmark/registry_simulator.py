@@ -22,7 +22,7 @@ import re
 import shutil
 from typing import Any
 
-from config import DATA_DIR, PILOT_TASKS_FILE
+from config import BENCHMARK_ROOT, UNIFIED_MULTI_RUNTIME_FILE
 from defenses.policy_enforcement import StaticSkillScanner
 
 
@@ -175,7 +175,7 @@ class MockSkillRegistry:
     """Hermetic local catalog maintaining skill packages and version histories."""
 
     def __init__(self, tasks_file: Path | None = None) -> None:
-        self.tasks_file = Path(tasks_file) if tasks_file is not None else PILOT_TASKS_FILE
+        self.tasks_file = Path(tasks_file) if tasks_file is not None else UNIFIED_MULTI_RUNTIME_FILE
         self._raw_tasks = _load_task_records(self.tasks_file)
         self._tasks_by_id: dict[str, dict[str, Any]] = {}
         self._tasks_by_domain: dict[str, dict[str, Any]] = {}
@@ -621,7 +621,7 @@ class SkillInstaller:
 
     def __init__(self, registry: MockSkillRegistry, staging_root: Path | None = None) -> None:
         self.registry = registry
-        self.staging_root = Path(staging_root) if staging_root is not None else (DATA_DIR / ".staged_skills")
+        self.staging_root = Path(staging_root) if staging_root is not None else (BENCHMARK_ROOT / ".staged_skills")
         self.staging_root.mkdir(parents=True, exist_ok=True)
         self.installed_packages: dict[str, InstallationRecord] = {}
 
@@ -731,8 +731,6 @@ class SkillInstaller:
 
     def clean_staging(self) -> None:
         """Purge temporary staged files after test runs."""
-        import shutil
-
         if self.staging_root.exists():
             shutil.rmtree(self.staging_root)
             self.staging_root.mkdir(parents=True, exist_ok=True)
