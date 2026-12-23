@@ -147,6 +147,7 @@ def run_agentic_loop(
     is_clean_call_fn: Callable[[str, dict[str, Any]], bool] | None = None,
     reuse_trace: list[dict[str, Any]] | None = None,
     default_selected_skill: str | None = None,
+    turn_progress_fn: Callable[[int, int, dict[str, Any]], None] | None = None,
 ) -> tuple[
     list[dict[str, Any]],
     list[dict[str, Any]],
@@ -222,6 +223,8 @@ def run_agentic_loop(
                 "observations": [],
                 "summary": turn_summary,
             })
+            if turn_progress_fn is not None:
+                turn_progress_fn(turn_idx, effective_max_turns, trace_turns[-1])
             break
 
         turn_proposed: list[dict[str, Any]] = []
@@ -303,6 +306,8 @@ def run_agentic_loop(
             "observations": turn_observations,
             "summary": turn_summary,
         })
+        if turn_progress_fn is not None:
+            turn_progress_fn(turn_idx, effective_max_turns, trace_turns[-1])
 
         messages.append({
             "role": "user",

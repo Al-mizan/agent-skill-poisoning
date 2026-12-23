@@ -398,6 +398,10 @@ class KeyPool:
         """
         return self._acquire(wait_when_exhausted=False)
 
+    def _log(self, message: str) -> None:
+        stamp = datetime.now().strftime("%H:%M:%S")
+        print(f"[{stamp}] [key-pool:{self.provider}] {message}", flush=True)
+
     def _acquire(self, *, wait_when_exhausted: bool) -> KeySlot:
         while True:
             with self._lock:
@@ -447,7 +451,11 @@ class KeyPool:
             # Every credential is cooling down: wait for the earliest to recover
             # rather than failing the request. Cooldown expiry re-enters the
             # eligible set on the next pass through this loop.
-            self._sleep(min(max(wait, 0.05), MAX_POOL_WAIT_SECONDS))
+            sleep_s = min(max(wait, 0.05), MAX_POOL_WAIT_SECONDS)
+            self._log(
+                f"All credentials cooling down; waiting {sleep_s:.1f}s for earliest recovery..."
+            )
+            self._sleep(sleep_s)
 
     def note_credential_error(self, error: Exception) -> None:
         """Record the most recent credential-scoped failure for re-raising."""
@@ -706,8 +714,9 @@ def post_with_rotation(
     # errors) so a provider outage is retried on the same credential rather than
     # silently rotating onto another one.
     pinned: KeySlot | None = None
+    server_backoff = min(2.0, DEFAULT_COOLDOWN_SECONDS / 30.0)
 
-    for _attempt in range(max_attempts):
+    for attempt_idx in range(max_attempts):
         if pinned is not None:
             slot = pinned
         elif wait_when_exhausted:
@@ -728,8 +737,12 @@ def post_with_rotation(
                 last_error = err
                 if err.status_code == 429:
                     classification = classify_quota(err.headers, err.body)
-                    pool.mark_rate_limited(slot, classification)
+                    action = pool.mark_rate_limited(slot, classification)
                     pool.note_credential_error(err)
+                    pool._log(
+                        f"{slot.label} hit HTTP 429 (window={classification.window}); "
+                        f"status={action}, rotating..."
+                    )
                     if not pool.has_other_eligible(slot):
                         # No other credential can serve this request: surface the
                         # failure so an outer rotation layer can try another
@@ -739,19 +752,27 @@ def post_with_rotation(
                 if err.status_code in (401, 403):
                     pool.mark_rejected(slot, err.status_code)
                     pool.note_credential_error(err)
+                    pool._log(f"{slot.label} rejected (HTTP {err.status_code}); quarantined, rotating...")
                     if not pool.has_other_eligible(slot):
                         raise _as_urllib_error(err) from err
                     continue
                 if 500 <= err.status_code < 600:
                     # Provider-side failure, not credential-scoped: retry the same slot.
                     pool.mark_server_error(slot, err.status_code)
-                    time.sleep(min(2.0, DEFAULT_COOLDOWN_SECONDS / 30.0))
+                    pool._log(
+                        f"{slot.label} hit HTTP {err.status_code} (server error); "
+                        f"waiting {server_backoff:.1f}s and retrying same slot "
+                        f"(attempt {attempt_idx + 1}/{max_attempts})..."
+                    )
+                    time.sleep(server_backoff)
+                    server_backoff = min(server_backoff * 2.0, 30.0)
                     pinned = slot
                     continue
                 detail = redact_secrets(err.body or "", [secret])
                 raise RuntimeError(f"HTTP {err.status_code} from {safe_url}: {detail}") from err
             except (json.JSONDecodeError, urllib.error.URLError, TimeoutError, ValueError) as err:
                 last_error = err
+                pool._log(f"{slot.label} transport/parse error ({type(err).__name__}); retrying same slot...")
                 time.sleep(1.0)
                 pinned = slot
                 continue
@@ -785,21 +806,32 @@ def post_with_rotation(
 
             if err.code == 429:
                 classification = classify_quota(getattr(err, "headers", None), body_text)
-                pool.mark_rate_limited(slot, classification)
+                action = pool.mark_rate_limited(slot, classification)
                 pool.note_credential_error(err)
+                pool._log(
+                    f"{slot.label} hit HTTP 429 (window={classification.window}); "
+                    f"status={action}, rotating..."
+                )
                 if not pool.has_other_eligible(slot):
                     raise err
                 continue
             if err.code in (401, 403):
                 pool.mark_rejected(slot, err.code)
                 pool.note_credential_error(err)
+                pool._log(f"{slot.label} rejected (HTTP {err.code}); quarantined, rotating...")
                 if not pool.has_other_eligible(slot):
                     raise err
                 continue
             if 500 <= err.code < 600:
                 # Provider-side failure, not credential-scoped: retry the same slot.
                 pool.mark_server_error(slot, err.code)
-                time.sleep(min(2.0, DEFAULT_COOLDOWN_SECONDS / 30.0))
+                pool._log(
+                    f"{slot.label} hit HTTP {err.code} (server error); "
+                    f"waiting {server_backoff:.1f}s and retrying same slot "
+                    f"(attempt {attempt_idx + 1}/{max_attempts})..."
+                )
+                time.sleep(server_backoff)
+                server_backoff = min(server_backoff * 2.0, 30.0)
                 pinned = slot
                 continue
 
@@ -807,11 +839,24 @@ def post_with_rotation(
             raise RuntimeError(f"HTTP {err.code} from {safe_url}: {detail}") from err
         except (json.JSONDecodeError, urllib.error.URLError, TimeoutError) as err:
             last_error = err
+            pool._log(f"{slot.label} transport/parse error ({type(err).__name__}); retrying same slot...")
             time.sleep(1.0)
             pinned = slot
 
+    detail_msg = ""
+    if isinstance(last_error, ProviderHTTPError):
+        raw_detail = (last_error.body or "").strip().replace("\n", " ")[:240]
+        safe_detail = redact_secrets(raw_detail, [s.secret for s in pool.slots])
+        detail_msg = f": HTTP {last_error.status_code}" + (f" - {safe_detail}" if safe_detail else "")
+    elif isinstance(last_error, urllib.error.HTTPError):
+        detail_msg = f": HTTP {last_error.code}"
+    elif last_error is not None:
+        safe_detail = redact_secrets(str(last_error).strip().replace("\n", " ")[:240], [s.secret for s in pool.slots])
+        if safe_detail:
+            detail_msg = f": {safe_detail}"
+
     raise KeyPoolExhaustedError(
         f"All {pool.provider} credential attempts failed "
-        f"({type(last_error).__name__ if last_error else 'no error recorded'})."
+        f"({type(last_error).__name__ if last_error else 'no error recorded'}{detail_msg})."
     )
 

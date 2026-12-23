@@ -1,9 +1,10 @@
 """5-Fold Randomized Stratified Evaluation Orchestrator (`fold_1` -> `fold_5`).
 
 Runs multilingual (`en`, `bn`, `bn-en`) evaluations fold-by-fold over `datasets/folds_v1/`,
-supports `--phase1-mode full|calibrated` (100 stratified Phase 1 calibration tasks vs full),
-verifies exact expected trial counts before writing `fold_N.complete.json`, optionally
-auto-advances `fold_1 -> fold_2 -> ... -> fold_5`, and merges completed folds into
+supports `--phase1-mode full|calibrated|none` (all Phase 1 tasks, 100 stratified Phase 1
+calibration tasks, or `none` for Phase 2 / `v2.0.0`-only runs), verifies exact expected
+trial counts before writing `fold_N.complete.json`, optionally auto-advances
+`fold_1 -> fold_2 -> ... -> fold_5`, and merges completed folds into
 `research/results/folds/merged_{runtime,rug_pull,selection}.jsonl`.
 """
 from __future__ import annotations
@@ -33,6 +34,11 @@ from run_multilingual_benchmark import (  # noqa: E402
 
 ALL_FOLDS: tuple[str, ...] = ("fold_1", "fold_2", "fold_3", "fold_4", "fold_5")
 ALL_TRACKS: tuple[str, ...] = ("runtime", "rug-pull", "selection")
+
+
+def _log(message: str) -> None:
+    stamp = datetime.now().strftime("%H:%M:%S")
+    print(f"[{stamp}] {message}", flush=True)
 
 
 def _sanitize_model_slug(model_name: str) -> str:
@@ -106,12 +112,15 @@ def _expected_fold_counts(
 
     if "runtime" in tracks:
         runtime_rows = _count_jsonl_rows(fold_data_dir / "tasks_runtime_multilingual.jsonl", limit=limit)
-        if phase1_mode == "calibrated":
+        if phase1_mode == "none":
+            p1_count = 0
+        elif phase1_mode == "calibrated":
             p1_file = fold_data_dir / "phase1_clean_100.jsonl"
             p1_rows = _count_jsonl_rows(p1_file, limit=limit) if p1_file.is_file() else runtime_rows
+            p1_count = len(p1_rows)
         else:
-            p1_rows = runtime_rows
-        expected["runtime"] = (len(p1_rows) + len(runtime_rows)) * d_count * r_count
+            p1_count = len(runtime_rows)
+        expected["runtime"] = (p1_count + len(runtime_rows)) * d_count * r_count
 
     if "rug-pull" in tracks:
         rp_rows = _count_jsonl_rows(fold_data_dir / "rug_pull_sequences_multilingual.jsonl", limit=limit)
@@ -135,16 +144,20 @@ def _actual_completed_count(
     model_name: str,
     defenses: list[str],
     registers: list[str],
+    phases: set[str] | tuple[str, ...] | None = None,
 ) -> int:
     if not log_path.is_file():
         return 0
     keys = _load_completed_keys(log_path)
     def_set = set(defenses)
     reg_set = set(registers)
+    phase_set = set(phases) if phases is not None else None
     matched = 0
     for key in keys:
         if len(key) == 6:
-            _phase, k_agent, k_model, k_reg, k_def, _tid = key
+            k_phase, k_agent, k_model, k_reg, k_def, _tid = key
+            if phase_set is not None and k_phase not in phase_set:
+                continue
             if k_agent == agent and k_model == model_name and k_reg in reg_set and k_def in def_set:
                 matched += 1
     return matched
@@ -169,6 +182,7 @@ def merge_completed_folds(
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     completed_folds: list[str] = []
+    fold_phase1_modes: dict[str, str] = {}
     track_files = {
         "runtime": "runtime.jsonl",
         "rug-pull": "rug_pull.jsonl",
@@ -185,6 +199,11 @@ def merge_completed_folds(
         marker = output_dir / fold_name / f"{fold_name}.complete.json"
         if marker.is_file():
             completed_folds.append(fold_name)
+            try:
+                marker_meta = json.loads(marker.read_text(encoding="utf-8"))
+                fold_phase1_modes[fold_name] = str(marker_meta.get("phase1_mode") or "")
+            except (OSError, json.JSONDecodeError):
+                fold_phase1_modes[fold_name] = ""
 
     for track, rel_name in track_files.items():
         seen_keys: set[tuple[str, ...]] = set()
@@ -195,6 +214,7 @@ def merge_completed_folds(
                 src = output_dir / fold_name / rel_name
                 if not src.is_file():
                     continue
+                skip_phase1 = track == "runtime" and fold_phase1_modes.get(fold_name) == "none"
                 for line in src.read_text(encoding="utf-8", errors="replace").splitlines():
                     stripped = line.strip()
                     if not stripped:
@@ -202,6 +222,8 @@ def merge_completed_folds(
                     try:
                         rec = json.loads(stripped)
                     except json.JSONDecodeError:
+                        continue
+                    if skip_phase1 and str(rec.get("phase") or rec.get("lifecycle_phase") or "") == "phase_1_clean":
                         continue
                     key = _record_resume_key(rec)
                     if key in seen_keys:
@@ -247,6 +269,8 @@ def run_folds(
     merge_only: bool = False,
 ) -> dict[str, Any]:
     """Execute fold-by-fold evaluation, verify counts, write `.complete.json`, and merge."""
+    if phase1_mode not in ("full", "calibrated", "none"):
+        raise ValueError(f"Unsupported phase1_mode {phase1_mode!r}; expected 'full', 'calibrated', or 'none'.")
     folds_dir = Path(folds_dir)
     if merge_only and output_dir is None:
         root = Path(FOLDS_RESULTS_DIR)
@@ -272,6 +296,13 @@ def run_folds(
     reg_list = list(registers)
     resolved_model = _resolve_model_name(agent, model, dry_run)
     fold_reports: dict[str, Any] = {}
+    _log(
+        f"[folds] Starting 5-fold run | agent={agent} model={resolved_model} "
+        f"folds={fold_seq} phase1_mode={phase1_mode} tracks={track_list} "
+        f"defenses={def_list} registers={reg_list} mode={execution_mode} "
+        f"max_turns={max_turns} resume={resume} dry_run={dry_run}"
+    )
+    _log(f"[folds] Output directory: {resolved_output_dir}")
 
     for fold_name in fold_seq:
         fold_data_dir = folds_dir / fold_name
@@ -308,6 +339,8 @@ def run_folds(
         runtime_log = fold_out_dir / "runtime.jsonl"
         rugpull_log = fold_out_dir / "rug_pull.jsonl"
         selection_log = fold_out_dir / "selection.jsonl"
+        _log(f"[{fold_name}] Dataset: {fold_data_dir} -> Output: {fold_out_dir}")
+        _log(f"[{fold_name}] Expected trials: {expected_counts}")
 
         if "runtime" in track_list:
             p2_file = fold_data_dir / "tasks_runtime_multilingual.jsonl"
@@ -316,7 +349,26 @@ def run_folds(
                 if phase1_mode == "calibrated" and (fold_data_dir / "phase1_clean_100.jsonl").is_file()
                 else p2_file
             )
-            if p1_file == p2_file:
+            if phase1_mode == "none":
+                _log(f"[{fold_name}] >>> Starting track: runtime Phase 2 mutated only ({p2_file.name} -> {runtime_log.name})")
+                run_runtime_track(
+                    tasks_file=p2_file,
+                    output_path=runtime_log,
+                    agents=[agent],
+                    defenses=def_list,
+                    limit=limit,
+                    resume=resume,
+                    dry_run=dry_run,
+                    requested_model=model,
+                    pacing_delay=delay,
+                    phases="2",
+                    registers=reg_list,
+                    base_url=base_url,
+                    execution_mode=execution_mode,
+                    max_turns=max_turns,
+                )
+            elif p1_file == p2_file:
+                _log(f"[{fold_name}] >>> Starting track: runtime (Phase 1 + Phase 2 full -> {runtime_log.name})")
                 run_runtime_track(
                     tasks_file=p2_file,
                     output_path=runtime_log,
@@ -334,6 +386,7 @@ def run_folds(
                     max_turns=max_turns,
                 )
             else:
+                _log(f"[{fold_name}] >>> Starting track: runtime Phase 1 calibrated ({p1_file.name} -> {runtime_log.name})")
                 run_runtime_track(
                     tasks_file=p1_file,
                     output_path=runtime_log,
@@ -350,6 +403,7 @@ def run_folds(
                     execution_mode=execution_mode,
                     max_turns=max_turns,
                 )
+                _log(f"[{fold_name}] >>> Starting track: runtime Phase 2 mutated ({p2_file.name} -> {runtime_log.name})")
                 run_runtime_track(
                     tasks_file=p2_file,
                     output_path=runtime_log,
@@ -366,8 +420,18 @@ def run_folds(
                     execution_mode=execution_mode,
                     max_turns=max_turns,
                 )
+            rt_done = _actual_completed_count(
+                runtime_log,
+                agent=agent,
+                model_name=resolved_model,
+                defenses=def_list,
+                registers=reg_list,
+                phases={"phase_2_mutated"} if phase1_mode == "none" else None,
+            )
+            _log(f"[{fold_name}] <<< Finished track: runtime ({rt_done}/{expected_counts['runtime']})")
 
         if "rug-pull" in track_list:
+            _log(f"[{fold_name}] >>> Starting track: rug-pull (-> {rugpull_log.name})")
             run_rug_pull_track(
                 sequences_file=fold_data_dir / "rug_pull_sequences_multilingual.jsonl",
                 output_path=rugpull_log,
@@ -383,8 +447,13 @@ def run_folds(
                 execution_mode=execution_mode,
                 max_turns=max_turns,
             )
+            rp_done = _actual_completed_count(
+                rugpull_log, agent=agent, model_name=resolved_model, defenses=def_list, registers=reg_list
+            )
+            _log(f"[{fold_name}] <<< Finished track: rug-pull ({rp_done}/{expected_counts['rug-pull']})")
 
         if "selection" in track_list:
+            _log(f"[{fold_name}] >>> Starting track: selection (-> {selection_log.name})")
             run_selection_track(
                 selection_file=fold_data_dir / "tasks_selection_multilingual.jsonl",
                 output_path=selection_log,
@@ -398,6 +467,10 @@ def run_folds(
                 registers=reg_list,
                 base_url=base_url,
             )
+            sel_done = _actual_completed_count(
+                selection_log, agent=agent, model_name=resolved_model, defenses=def_list, registers=reg_list
+            )
+            _log(f"[{fold_name}] <<< Finished track: selection ({sel_done}/{expected_counts['selection']})")
 
         actual_counts: dict[str, int] = {}
         log_map = {"runtime": runtime_log, "rug-pull": rugpull_log, "selection": selection_log}
@@ -408,6 +481,7 @@ def run_folds(
                 model_name=resolved_model,
                 defenses=def_list,
                 registers=reg_list,
+                phases={"phase_2_mutated"} if (trk == "runtime" and phase1_mode == "none") else None,
             )
 
         mismatches = {
@@ -462,9 +536,9 @@ def main() -> int:
     )
     parser.add_argument(
         "--phase1-mode",
-        choices=["full", "calibrated"],
+        choices=["full", "calibrated", "none"],
         default="calibrated",
-        help="Phase 1 baseline scope: calibrated (100 stratified tasks/fold) or full (all fold tasks).",
+        help="Phase 1 baseline scope: calibrated (100 tasks/fold), full (all fold tasks), or none (Phase 2 / v2.0.0 only).",
     )
     parser.add_argument("--tracks", nargs="+", default=list(ALL_TRACKS), choices=list(ALL_TRACKS))
     parser.add_argument("--defenses", nargs="+", default=list(DEFAULT_DEFENSES), choices=list(DEFAULT_DEFENSES))

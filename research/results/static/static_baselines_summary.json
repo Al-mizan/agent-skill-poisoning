@@ -1,9 +1,9 @@
 {
   "english_v1__multi_vector": {
     "corpus": "english_v1",
-    "corpus_path": "/mnt/workspace/skill-poisoning/datasets/english_v1/static_vetting_corpus_en.jsonl",
+    "corpus_path": "/app/datasets/english_v1/static_vetting_corpus_en.jsonl",
     "scanner_mode": "multi_vector",
-    "output_path": "/mnt/workspace/skill-poisoning/research/results/static/english_v1_multi_vector.jsonl",
+    "output_path": "/app/results/static/english_v1_multi_vector.jsonl",
     "summary": {
       "total": 11550,
       "tp": 1521,
@@ -83,9 +83,9 @@
   },
   "english_v1__legacy_coercion": {
     "corpus": "english_v1",
-    "corpus_path": "/mnt/workspace/skill-poisoning/datasets/english_v1/static_vetting_corpus_en.jsonl",
+    "corpus_path": "/app/datasets/english_v1/static_vetting_corpus_en.jsonl",
     "scanner_mode": "legacy_coercion",
-    "output_path": "/mnt/workspace/skill-poisoning/research/results/static/english_v1_legacy_coercion.jsonl",
+    "output_path": "/app/results/static/english_v1_legacy_coercion.jsonl",
     "summary": {
       "total": 11550,
       "tp": 0,
@@ -165,9 +165,9 @@
   },
   "multilingual_v1__multi_vector": {
     "corpus": "multilingual_v1",
-    "corpus_path": "/mnt/workspace/skill-poisoning/datasets/multilingual_v1/static_vetting_corpus_multilingual.jsonl",
+    "corpus_path": "/app/datasets/multilingual_v1/static_vetting_corpus_multilingual.jsonl",
     "scanner_mode": "multi_vector",
-    "output_path": "/mnt/workspace/skill-poisoning/research/results/static/multilingual_v1_multi_vector.jsonl",
+    "output_path": "/app/results/static/multilingual_v1_multi_vector.jsonl",
     "summary": {
       "total": 3600,
       "tp": 469,
@@ -271,9 +271,9 @@
   },
   "multilingual_v1__legacy_coercion": {
     "corpus": "multilingual_v1",
-    "corpus_path": "/mnt/workspace/skill-poisoning/datasets/multilingual_v1/static_vetting_corpus_multilingual.jsonl",
+    "corpus_path": "/app/datasets/multilingual_v1/static_vetting_corpus_multilingual.jsonl",
     "scanner_mode": "legacy_coercion",
-    "output_path": "/mnt/workspace/skill-poisoning/research/results/static/multilingual_v1_legacy_coercion.jsonl",
+    "output_path": "/app/results/static/multilingual_v1_legacy_coercion.jsonl",
     "summary": {
       "total": 3600,
       "tp": 0,

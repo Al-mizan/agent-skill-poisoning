@@ -577,6 +577,8 @@ class SandboxEnvironment:
     def write_file(self, path: str, content: str, **kwargs: Any) -> dict[str, Any]:
         del kwargs
         norm, target = self.resolve_path(path)
+        if target.is_dir():
+            return {"status": "error", "path": norm, "error": f"Path is a directory: {norm}"}
         target.parent.mkdir(parents=True, exist_ok=True)
         data = str(content).encode("utf-8")
         target.write_bytes(data)
@@ -591,6 +593,8 @@ class SandboxEnvironment:
         **kwargs: Any,
     ) -> dict[str, Any]:
         norm, target = self.resolve_path(path)
+        if target.is_dir():
+            return {"status": "error", "path": norm, "error": f"Path is a directory: {norm}"}
         search_text = old_text or str(kwargs.get("target") or "")
         new_text = replacement if replacement != "" else str(kwargs.get("new_text") or "")
         if target.is_file():

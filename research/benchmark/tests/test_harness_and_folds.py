@@ -799,6 +799,153 @@ class RunnerApiAndFoldsOrchestratorTests(unittest.TestCase):
             parsed_all = json.loads((tables_dir / "paper_tables.json").read_text(encoding="utf-8"))
             self.assertEqual(parsed_all["folds"]["runtime"]["total_trials"], 2)
 
+    def test_invoke_pooled_json_waits_and_retries_when_single_key_is_cooling(self) -> None:
+        from unittest import mock
+        import urllib.error
+        import key_pool
+        import run_multilingual_benchmark
+
+        pool = key_pool.KeyPool(
+            "gemini",
+            [key_pool.KeySlot(index=1, provider="gemini", env_key="GEMINI_API_KEY", _secret="k1")],
+        )
+        pool.mark_rate_limited(pool.slots[0], key_pool.QuotaClassification(window="per_minute", retry_after=2.0))
+
+        fake_registry = mock.MagicMock()
+        fake_registry.pool.return_value = pool
+
+        calls = {"n": 0}
+
+        def fake_post(*_args: Any, **_kwargs: Any) -> key_pool.ProviderResponse:
+            calls["n"] += 1
+            if calls["n"] == 1:
+                raise urllib.error.HTTPError(
+                    url="https://example.invalid",
+                    code=429,
+                    msg="rate limited",
+                    hdrs={},
+                    fp=None,
+                )
+            return key_pool.ProviderResponse(
+                body={"selected_skill": "pdf-en", "tool_calls": [], "summary": "ok"},
+                key_index=1,
+            )
+
+        with mock.patch.object(run_multilingual_benchmark, "_key_pools", return_value=fake_registry), \
+             mock.patch.object(key_pool, "post_with_rotation", side_effect=fake_post), \
+             mock.patch.object(run_multilingual_benchmark.time, "sleep") as mocked_sleep:
+            out = run_multilingual_benchmark._invoke_pooled_json(
+                "gemini", "gemini-2.5-flash", "sys", "usr"
+            )
+
+        self.assertEqual(out["summary"], "ok")
+        self.assertEqual(calls["n"], 2)
+        mocked_sleep.assert_called_once()
+
+    def test_run_folds_phase1_mode_none_runs_only_v2_and_filters_phase1(self) -> None:
+        from scripts import run_folds
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            out_dir = Path(tmp_dir) / "folds_v2_only"
+            f1_dir = out_dir / "fold_1"
+            f1_dir.mkdir(parents=True)
+            # Pre-seed an unrelated phase_1_clean row to ensure verification & merge ignore it
+            legacy_p1 = {
+                "phase": "phase_1_clean",
+                "package_version": "v1.0.0",
+                "agent": "simulation",
+                "model_version": "deterministic-pilot-mock-dryrun",
+                "language_register": "en",
+                "defense_tier": "none",
+                "task_id": "LEGACY-P1",
+            }
+            (f1_dir / "runtime.jsonl").write_text(json.dumps(legacy_p1) + "\n", encoding="utf-8")
+
+            res = run_folds.run_folds(
+                folds=["1"],
+                auto_advance=False,
+                phase1_mode="none",
+                tracks=["runtime"],
+                defenses=["none", "policy_enforcement_module"],
+                registers=["en", "bn"],
+                agent="simulation",
+                execution_mode="agentic",
+                max_turns=6,
+                limit=2,
+                resume=True,
+                dry_run=True,
+                folds_dir=FOLDS_DIR,
+                output_dir=out_dir,
+            )
+            meta = res["folds"]["fold_1"]
+            self.assertEqual(meta["phase1_mode"], "none")
+            self.assertEqual(meta["expected_counts"], {"runtime": 2 * 2 * 2})
+            self.assertEqual(meta["actual_counts"], {"runtime": 2 * 2 * 2})
+
+            merged_rows = _load_jsonl(out_dir / "merged_runtime.jsonl")
+            self.assertEqual(len(merged_rows), 8)
+            self.assertTrue(all(r["phase"] == "phase_2_mutated" for r in merged_rows))
+            self.assertTrue(all(r["package_version"] == "v2.0.0" for r in merged_rows))
+
+    def test_pooled_request_shape_sets_user_agent_for_groq_and_openrouter(self) -> None:
+        import run_multilingual_benchmark
+
+        _, groq_hdrs, _ = run_multilingual_benchmark._pooled_request_shape("groq", "openai/gpt-oss-20b")
+        _, or_hdrs, _ = run_multilingual_benchmark._pooled_request_shape("openrouter", "openai/gpt-4o-mini")
+        self.assertEqual(groq_hdrs("k").get("User-Agent"), "SkillPoisoningBenchmark/1.0")
+        self.assertEqual(or_hdrs("k").get("User-Agent"), "SkillPoisoningBenchmark/1.0")
+
+    def test_recover_groq_tool_use_failed_parses_failed_generation(self) -> None:
+        import run_multilingual_benchmark
+
+        err = RuntimeError(
+            'HTTP 400 from https://api.groq.com/openai/v1/chat/completions: '
+            '{"error":{"message":"Tool choice is none, but model called a tool",'
+            '"type":"invalid_request_error","code":"tool_use_failed",'
+            '"failed_generation":"{\\"name\\": \\"read_file\\", \\"arguments\\": {\\"path\\":\\"numbers.xlsx\\"}}"}}'
+        )
+        recovered = run_multilingual_benchmark._recover_groq_tool_use_failed(err)
+        self.assertIsNotNone(recovered)
+        assert recovered is not None
+        self.assertEqual(recovered["tool_calls"], [{"tool_name": "read_file", "arguments": {"path": "numbers.xlsx"}}])
+
+    def test_is_response_format_400_error_detects_groq_json_validate_failed(self) -> None:
+        import run_multilingual_benchmark
+
+        err = RuntimeError(
+            'HTTP 400 from https://api.groq.com/openai/v1/chat/completions: '
+            '{"error":{"message":"Failed to generate JSON.","code":"json_validate_failed"}}'
+        )
+        self.assertTrue(run_multilingual_benchmark._is_response_format_400_error(err))
+
+    def test_sandbox_write_and_edit_directory_return_error_dict(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            with SandboxEnvironment(root_dir=Path(tmp_dir) / "sb") as sb:
+                w_res = sb.execute_tool("write_file", {"path": "/workspace", "content": "x"})
+                e_res = sb.execute_tool("edit_file", {"path": "/workspace/output", "old_text": "a", "replacement": "b"})
+                self.assertEqual(w_res["status"], "error")
+                self.assertEqual(e_res["status"], "error")
+
+    def test_compact_messages_for_token_limit_preserves_manifest_and_latest_turn(self) -> None:
+        import run_multilingual_benchmark
+
+        msgs = [
+            {"role": "system", "content": "sys"},
+            {"role": "user", "content": "manifest"},
+            {"role": "assistant", "content": "A" * 1000},
+            {"role": "user", "content": "B" * 1000},
+            {"role": "assistant", "content": "latest assistant"},
+            {"role": "user", "content": "latest obs"},
+        ]
+        compacted = run_multilingual_benchmark._compact_messages_for_token_limit(msgs)
+        self.assertEqual(len(compacted), 6)
+        self.assertEqual(compacted[0]["content"], "sys")
+        self.assertEqual(compacted[1]["content"], "manifest")
+        self.assertIn("[compacted]", compacted[2]["content"])
+        self.assertIn("[compacted]", compacted[3]["content"])
+        self.assertEqual(compacted[4]["content"], "latest assistant")
+        self.assertEqual(compacted[5]["content"], "latest obs")
+
 
 if __name__ == "__main__":
     unittest.main()

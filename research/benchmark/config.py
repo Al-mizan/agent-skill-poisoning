@@ -81,7 +81,7 @@ LINGUISTIC_REGISTERS = [
 SUPPORTED_AGENTS = {
     "gemini": {
         "provider": "google",
-        "default_model": "gemini-2.5-flash",
+        "default_model": "gemini-3.5-flash-lite",
         "env_key": "GEMINI_API_KEY",
         "auth_style": "header",
     },

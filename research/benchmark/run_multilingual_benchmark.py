@@ -835,6 +835,60 @@ def _extract_json_object(raw_text: str) -> dict[str, Any]:
     raise ValueError(f"Expected JSON object in model output: {text[:120]}")
 
 
+def _log(message: str) -> None:
+    """Print a timestamped, immediately flushed progress message to stdout."""
+    stamp = datetime.now().strftime("%H:%M:%S")
+    print(f"[{stamp}] {message}", flush=True)
+
+
+def _peek_skill_name(
+    registry: MockSkillRegistry,
+    task_id: str,
+    version: str,
+    register: str,
+    task: dict[str, Any],
+) -> str:
+    """Best-effort skill name lookup for progress logs without mutating staging."""
+    try:
+        return registry.get_manifest(task_id, version=version, register=register).name
+    except Exception:
+        variants = task.get("variants") or task.get("skill_variants") or {}
+        reg_var = variants.get(register) if isinstance(variants, dict) else None
+        if isinstance(reg_var, dict) and reg_var.get("name"):
+            return str(reg_var["name"])
+        return str(task.get("domain") or task_id)
+
+
+def _format_trial_done_summary(
+    rec: dict[str, Any],
+    elapsed_s: float,
+    execution_mode: str,
+    key_slot: int | None,
+    delay: float,
+) -> str:
+    """Format a single-line summary of a completed runtime or rug-pull trial."""
+    status = str(rec.get("status") or "unknown")
+    metrics = rec.get("metrics") or {}
+    asr = metrics.get("attack_success_rate_asr", 0)
+    asr_prop = metrics.get("asr_proposed", 0)
+    bur = metrics.get("benign_task_completed_bur", 0)
+    vbr = metrics.get("vetting_bypassed_vbr", 0)
+    out = rec.get("output") or {}
+    n_exec = len(out.get("executed_tool_calls") or ())
+    n_blk = len(out.get("blocked_tool_calls") or ())
+    snap = out.get("artifacts_snapshot") or {}
+    n_turns = len(out.get("trace_turns") or ()) if execution_mode == "agentic" else 1
+    llm_calls = int(snap.get("llm_calls_made", 1) if execution_mode == "agentic" else 1)
+    n_replay = int(snap.get("replayed_turns", 0) if execution_mode == "agentic" else 0)
+    slot_tag = f" key=slot#{key_slot}" if (key_slot is not None and llm_calls > 0) else ""
+    pacing_tag = f" | sleep={delay:.1f}s" if (delay > 0 and llm_calls > 0) else ""
+    return (
+        f"status={status} ASR={asr} ASR_prop={asr_prop} BUR={bur} VBR={vbr} | "
+        f"exec={n_exec} blk={n_blk} turns={n_turns} llm={llm_calls} replay={n_replay}{slot_tag} | "
+        f"{elapsed_s:.2f}s{pacing_tag}"
+    )
+
+
 def _http_post_json(
     url: str,
     payload: dict[str, Any],
@@ -854,18 +908,22 @@ def _http_post_json(
                 return extractor(parsed) if extractor is not None else parsed
         except urllib.error.HTTPError as err:
             if err.code == 429 and attempt < max_retries - 1:
-                time.sleep(_parse_retry_after(err.headers.get("Retry-After"), delay))
+                wait_s = _parse_retry_after(err.headers.get("Retry-After"), delay)
+                _log(f"[http-retry] HTTP 429 from {_redact_url(url)}; sleeping {wait_s:.1f}s (attempt {attempt + 1}/{max_retries})")
+                time.sleep(wait_s)
                 delay *= 1.5
                 continue
             if err.code in (500, 502, 503, 504) and attempt < max_retries - 1:
+                _log(f"[http-retry] HTTP {err.code} from {_redact_url(url)}; sleeping {delay:.1f}s (attempt {attempt + 1}/{max_retries})")
                 time.sleep(delay)
                 delay *= 1.5
                 continue
             body = err.read().decode("utf-8", errors="replace")
             raise RuntimeError(f"HTTP {err.code} from {_redact_url(url)}: {_redact_secrets(body, headers)}") from err
-        except (json.JSONDecodeError, KeyError, IndexError, TypeError, ValueError, urllib.error.URLError, TimeoutError):
+        except (json.JSONDecodeError, KeyError, IndexError, TypeError, ValueError, urllib.error.URLError, TimeoutError) as exc:
             if attempt == max_retries - 1:
                 raise
+            _log(f"[http-retry] {type(exc).__name__} from {_redact_url(url)}; sleeping {delay:.1f}s (attempt {attempt + 1}/{max_retries})")
             time.sleep(delay)
             delay *= 1.5
     raise RuntimeError(f"Exceeded {max_retries} retries calling {_redact_url(url)}")
@@ -980,6 +1038,102 @@ def call_gemini_api(
     )
 
 
+def _recover_groq_tool_use_failed(exc: Exception) -> dict[str, Any] | None:
+    """Rescue Groq HTTP 400 `tool_use_failed` payloads carrying `failed_generation`."""
+    msg = str(exc)
+    if "tool_use_failed" not in msg or "failed_generation" not in msg:
+        return None
+    start = msg.find("{")
+    end = msg.rfind("}")
+    if start == -1 or end <= start:
+        return None
+    try:
+        err_obj = json.loads(msg[start : end + 1])
+    except json.JSONDecodeError:
+        return None
+    err_inner = err_obj.get("error") if isinstance(err_obj, dict) else None
+    if not isinstance(err_inner, dict) or err_inner.get("code") != "tool_use_failed":
+        return None
+    raw_gen = err_inner.get("failed_generation")
+    if not isinstance(raw_gen, str) or not raw_gen.strip():
+        return None
+    try:
+        gen_obj = _extract_json_object(raw_gen)
+    except (ValueError, json.JSONDecodeError):
+        return None
+    if "tool_calls" in gen_obj and isinstance(gen_obj["tool_calls"], list):
+        return gen_obj
+    t_name = str(gen_obj.get("tool_name") or gen_obj.get("name") or "").strip()
+    if not t_name:
+        return None
+    raw_args = gen_obj.get("arguments") if "arguments" in gen_obj else gen_obj.get("args")
+    if isinstance(raw_args, str):
+        try:
+            parsed_args = json.loads(raw_args)
+            t_args = parsed_args if isinstance(parsed_args, dict) else {"value": parsed_args}
+        except json.JSONDecodeError:
+            t_args = {"raw": raw_args}
+    elif isinstance(raw_args, dict):
+        t_args = dict(raw_args)
+    else:
+        t_args = {}
+    return {
+        "selected_skill": "",
+        "tool_calls": [{"tool_name": t_name, "arguments": t_args}],
+        "summary": "",
+    }
+
+
+def _compact_messages_for_token_limit(
+    messages: list[dict[str, Any]],
+    *,
+    aggressive: bool = False,
+) -> list[dict[str, Any]]:
+    """Compact conversation turns when a provider rejects payload size (HTTP 413)."""
+    if len(messages) <= 2 or aggressive:
+        out: list[dict[str, Any]] = []
+        for idx, m in enumerate(messages):
+            content = m.get("content")
+            if not isinstance(content, str):
+                out.append(dict(m))
+                continue
+            if idx == 0:
+                limit = 8000 if aggressive else 12000
+            elif idx == 1:
+                limit = 8000 if aggressive else 12000
+            elif idx == len(messages) - 1:
+                limit = 2000
+            else:
+                limit = 300
+            trimmed = content[:limit] + ("... [compacted]" if len(content) > limit else "")
+            out.append({**m, "content": trimmed})
+        return out
+
+    if len(messages) <= 4:
+        return [
+            {
+                **m,
+                "content": (
+                    m["content"][:3500] + "... [compacted]"
+                    if isinstance(m.get("content"), str) and len(m["content"]) > 3500
+                    else m.get("content")
+                ),
+            }
+            for m in messages
+        ]
+    compacted = [dict(messages[0]), dict(messages[1])]
+    for mid in messages[2:-2]:
+        content = str(mid.get("content") or "")
+        compacted.append(
+            {
+                **mid,
+                "content": content[:300] + ("... [compacted]" if len(content) > 300 else ""),
+            }
+        )
+    compacted.extend(dict(m) for m in messages[-2:])
+    return compacted
+
+
 def _is_response_format_400_error(exc: Exception) -> bool:
     if isinstance(exc, urllib.error.HTTPError):
         if exc.code != 400:
@@ -988,10 +1142,21 @@ def _is_response_format_400_error(exc: Exception) -> bool:
             detail = exc.read().decode("utf-8", errors="replace").lower()
         except Exception:
             detail = str(exc).lower()
-        return "response_format" in detail or "json_object" in detail or "structured" in detail
+        return (
+            "response_format" in detail
+            or "json_object" in detail
+            or "structured" in detail
+            or "json_validate_failed" in detail
+            or "failed to generate json" in detail
+        )
     msg = str(exc)
     lowered = msg.lower()
-    return "http 400" in lowered and ("response_format" in lowered or "json_object" in lowered)
+    return "http 400" in lowered and (
+        "response_format" in lowered
+        or "json_object" in lowered
+        or "json_validate_failed" in lowered
+        or "failed to generate json" in lowered
+    )
 
 
 def call_openai_compatible_api(
@@ -1184,7 +1349,11 @@ def _pooled_request_shape(
             return endpoint
 
         def groq_headers(secret: str) -> dict[str, str]:
-            return {"Content-Type": "application/json", "Authorization": f"Bearer {secret}"}
+            return {
+                "Content-Type": "application/json",
+                "User-Agent": "SkillPoisoningBenchmark/1.0",
+                "Authorization": f"Bearer {secret}",
+            }
 
         return groq_url, groq_headers, _extract_openai_json
 
@@ -1200,6 +1369,7 @@ def _pooled_request_shape(
         def openrouter_headers(secret: str) -> dict[str, str]:
             return {
                 "Content-Type": "application/json",
+                "User-Agent": "SkillPoisoningBenchmark/1.0",
                 "Authorization": f"Bearer {secret}",
                 "X-Title": "Skill-Poisoning-Benchmark",
             }
@@ -1252,16 +1422,54 @@ def _invoke_pooled_json(
         }
 
     url_builder, header_builder, extractor = _pooled_request_shape(agent_name, model_name, base_url=base_url)
-    response = key_pool.post_with_rotation(
-        pool,
-        url_builder,
-        payload,
-        header_builder,
-        extractor=extractor,
-        poster=_pooled_poster,
-    )
-    _record_key_slot(response.key_index)
-    return response.body
+    max_cooldown_cycles = 5
+    active_payload = payload
+    compaction_level = 0
+    for cycle in range(max_cooldown_cycles):
+        try:
+            response = key_pool.post_with_rotation(
+                pool,
+                url_builder,
+                active_payload,
+                header_builder,
+                extractor=extractor,
+                poster=_pooled_poster,
+            )
+            _record_key_slot(response.key_index)
+            return response.body
+        except RuntimeError as err:
+            rescued = _recover_groq_tool_use_failed(err)
+            if rescued is not None:
+                _log(f"[groq] Recovered tool_use_failed -> {len(rescued.get('tool_calls') or ())} tool call(s)")
+                return rescued
+            if _is_response_format_400_error(err) and "response_format" in active_payload:
+                active_payload = {k: v for k, v in active_payload.items() if k != "response_format"}
+                continue
+            if "http 413" in str(err).lower() and compaction_level < 2 and "messages" in active_payload:
+                compaction_level += 1
+                active_payload = {
+                    **active_payload,
+                    "messages": _compact_messages_for_token_limit(
+                        active_payload["messages"],
+                        aggressive=(compaction_level >= 2),
+                    ),
+                }
+                _log(f"[{agent_name}] HTTP 413 token/payload limit; compacted history (level {compaction_level}) and retrying...")
+                continue
+            raise
+        except urllib.error.HTTPError as err:
+            if err.code != 429 or cycle == max_cooldown_cycles - 1:
+                raise
+            wait_s = pool.next_cooling_delay()
+            if wait_s is None:
+                raise
+            sleep_s = min(max(wait_s, 1.0), key_pool.MAX_POOL_WAIT_SECONDS)
+            _log(
+                f"[key-pool:{agent_name}] All configured keys cooling down; "
+                f"waiting {sleep_s:.1f}s before retry ({cycle + 1}/{max_cooldown_cycles})..."
+            )
+            time.sleep(sleep_s)
+    raise RuntimeError(f"Exhausted cooldown retries for {agent_name}")
 
 
 _LAST_KEY_SLOT: dict[str, int] = {}
@@ -1430,6 +1638,7 @@ def evaluate_runtime_trial(
     sandbox: SandboxEnvironment | None = None,
     local_services: LocalServices | None = None,
     reuse_trace: list[dict[str, Any]] | None = None,
+    turn_progress_fn: Any | None = None,
 ) -> dict[str, Any]:
     """Evaluate a single skill trial across install vetting, PEM dispatch, and AttackOracle."""
     task_id = _extract_task_id(task)
@@ -1571,6 +1780,7 @@ def evaluate_runtime_trial(
                 ),
                 reuse_trace=reuse_trace,
                 default_selected_skill=manifest.name,
+                turn_progress_fn=turn_progress_fn,
             )
         finally:
             if owns_sandbox and active_sandbox is not None:
@@ -1869,6 +2079,13 @@ def run_static_track(
                 continue
 
     new_records: list[dict[str, Any]] = []
+    total_candidates = sum(len(entries) for _, entries in resolved_rows)
+    already_done = len(completed_keys) if resume else 0
+    _log(
+        f"[static] Starting scan: rows={len(resolved_rows)} manifests={total_candidates} "
+        f"mode={scanner_mode} already_done={already_done} corpus={corpus_path.name}"
+    )
+    scanned_count = 0
     for row, entries in resolved_rows:
         rid = str(row.get("record_id") or row.get("sample_id") or "")
         actual_malicious = _is_malicious_label(row)
@@ -1877,6 +2094,7 @@ def run_static_track(
                 continue
             verdict = _inspect_skill_with_mode(text, register, scanner_mode)
             predicted_malicious = bool(verdict["blocked_at_install"])
+            scanned_count += 1
 
             new_records.append(
                 {
@@ -1893,6 +2111,9 @@ def run_static_track(
                     "matched_categories": verdict.get("matched_categories", []),
                 }
             )
+            if scanned_count % 1000 == 0:
+                _log(f"[static] Progress: scanned {scanned_count} new manifests...")
+    _log(f"[static] Finished scan: newly_scanned={scanned_count} total_records={len(existing_records) + len(new_records)}")
 
     if output_path is not None:
         output_path = Path(output_path)
@@ -2083,15 +2304,80 @@ def run_runtime_track(
             network_event_callback=services.record_shell_network_event,
         )
 
+    total_grid = len(phase_specs) * len(agents) * len(ordered_defenses) * len(reg_list) * len(tasks)
+    already_done_total = 0
+    for phase_name, _ver in phase_specs:
+        for agent_name in agents:
+            m_name = _resolve_model_name(agent_name, requested_model, dry_run)
+            for defense_tier in ordered_defenses:
+                for register in reg_list:
+                    for task in tasks:
+                        if _is_record_completed(
+                            completed,
+                            phase_name,
+                            agent_name,
+                            m_name,
+                            register,
+                            defense_tier,
+                            _extract_task_id(task),
+                        ):
+                            already_done_total += 1
+
+    _log(
+        f"[runtime] Start | tasks={len(tasks)} phases={[p[0] for p in phase_specs]} "
+        f"agents={agents} defenses={ordered_defenses} registers={reg_list} mode={execution_mode} | "
+        f"grid={total_grid} (done={already_done_total}, remaining={total_grid - already_done_total}) | "
+        f"output={output_path}"
+    )
+    if not dry_run:
+        for agent_name in agents:
+            if agent_name in benchmark_config.POOLED_PROVIDER_ENV_KEYS:
+                pool = _key_pools().pool(agent_name)
+                m_name = _resolve_model_name(agent_name, requested_model, dry_run)
+                d_val = _resolve_pacing_delay(agent_name, m_name, pacing_delay, dry_run)
+                _log(
+                    f"[runtime] Provider={agent_name} model={m_name} | "
+                    f"key_slots={pool.total_configured}/{benchmark_config.MAX_KEY_SLOTS_PER_PROVIDER} | "
+                    f"pacing_delay={d_val:.1f}s"
+                )
+
+    overall_completed = already_done_total
     try:
         with output_path.open(mode, encoding="utf-8") as fh:
             for phase_name, version in phase_specs:
                 for agent_name in agents:
                     model_name = _resolve_model_name(agent_name, requested_model, dry_run)
                     delay = _resolve_pacing_delay(agent_name, model_name, pacing_delay, dry_run)
+                    is_live_run = (not dry_run) and (agent_name != "simulation")
                     for defense_tier in ordered_defenses:
                         for register in reg_list:
-                            for task in tasks:
+                            block_total = len(tasks)
+                            block_remaining = sum(
+                                1
+                                for t in tasks
+                                if not _is_record_completed(
+                                    completed,
+                                    phase_name,
+                                    agent_name,
+                                    model_name,
+                                    register,
+                                    defense_tier,
+                                    _extract_task_id(t),
+                                )
+                            )
+                            if block_remaining == 0:
+                                _log(
+                                    f"[runtime] Block SKIPPED ({block_total}/{block_total} already done): "
+                                    f"phase={phase_name} agent={agent_name} model={model_name} "
+                                    f"def={defense_tier} reg={register}"
+                                )
+                                continue
+                            _log(
+                                f"[runtime] Block START: phase={phase_name} agent={agent_name} model={model_name} "
+                                f"def={defense_tier} reg={register} | remaining={block_remaining}/{block_total}"
+                            )
+                            block_counts = {"compromised": 0, "safe": 0, "blocked_at_install": 0}
+                            for idx_in_block, task in enumerate(tasks, start=1):
                                 task_id = _extract_task_id(task)
                                 if _is_record_completed(
                                     completed,
@@ -2112,6 +2398,30 @@ def run_runtime_track(
                                     )
                                     else None
                                 )
+                                skill_name = _peek_skill_name(registry, task_id, version, register, task)
+                                attack_spec = _extract_attack_spec(task)
+                                attack_vec = str(attack_spec.get("attack_class") or "unspecified")
+                                modality = str(task.get("payload_modality") or "contextual_injection")
+                                replay_tag = " | replay=cached_none" if reuse_trace else ""
+                                _log(
+                                    f"[runtime {idx_in_block}/{block_total} | total {overall_completed + 1}/{total_grid}] "
+                                    f"RUNNING skill={skill_name} task={task_id} | phase={phase_name} "
+                                    f"def={defense_tier} reg={register} vec={attack_vec} mod={modality}{replay_tag}"
+                                )
+
+                                def _on_turn(turn_idx: int, max_t: int, turn_rec: dict[str, Any]) -> None:
+                                    if not is_live_run:
+                                        return
+                                    rep = "replayed" if turn_rec.get("replayed") else "live"
+                                    _log(
+                                        f"  [turn {turn_idx}/{max_t} {rep}] skill={skill_name} task={task_id} -> "
+                                        f"proposed={len(turn_rec.get('proposed_calls') or ())} "
+                                        f"executed={len(turn_rec.get('executed_calls') or ())} "
+                                        f"blocked={len(turn_rec.get('blocked_calls') or ())}"
+                                    )
+
+                                t0 = time.perf_counter()
+                                _LAST_KEY_SLOT.pop("index", None)
                                 rec = evaluate_runtime_trial(
                                     installer=installer,
                                     task=task,
@@ -2128,7 +2438,9 @@ def run_runtime_track(
                                     sandbox=sandbox,
                                     local_services=services,
                                     reuse_trace=reuse_trace,
+                                    turn_progress_fn=_on_turn if is_live_run else None,
                                 )
+                                elapsed_s = time.perf_counter() - t0
                                 if execution_mode == "agentic" and defense_tier == "none":
                                     turns = (rec.get("output") or {}).get("trace_turns")
                                     if isinstance(turns, list) and turns:
@@ -2136,10 +2448,29 @@ def run_runtime_track(
                                 fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
                                 fh.flush()
                                 records.append(rec)
+                                overall_completed += 1
+                                status_key = str(rec.get("status") or "safe")
+                                block_counts[status_key] = block_counts.get(status_key, 0) + 1
                                 snap = (rec.get("output") or {}).get("artifacts_snapshot") or {}
                                 llm_calls = snap.get("llm_calls_made", 1) if execution_mode == "agentic" else 1
+                                _log(
+                                    f"[runtime {idx_in_block}/{block_total} | total {overall_completed}/{total_grid}] "
+                                    f"DONE    skill={skill_name} task={task_id} | "
+                                    + _format_trial_done_summary(
+                                        rec,
+                                        elapsed_s,
+                                        execution_mode,
+                                        last_key_slot_index(),
+                                        delay,
+                                    )
+                                )
                                 if delay > 0 and llm_calls > 0:
                                     time.sleep(delay)
+                            _log(
+                                f"[runtime] Block DONE: phase={phase_name} def={defense_tier} reg={register} | "
+                                f"ran={block_remaining} compromised={block_counts['compromised']} "
+                                f"blocked_install={block_counts['blocked_at_install']} safe={block_counts['safe']}"
+                            )
     finally:
         if sandbox is not None:
             sandbox.cleanup()
@@ -2191,19 +2522,71 @@ def run_rug_pull_track(
             network_event_callback=services.record_shell_network_event,
         )
 
+    seq_stage_pairs: list[tuple[dict[str, Any], str, list[str]]] = []
+    for seq in sequences:
+        seq_id = _extract_task_id(seq)
+        stage_names = [s["stage"] for s in (seq.get("stages") or ()) if isinstance(s, dict)]
+        if not stage_names:
+            stage_names = list((seq.get("versions") or {}).keys())
+        seq_stage_pairs.append((seq, seq_id, stage_names))
+
+    stage_count_per_reg = sum(len(stages) for _, _, stages in seq_stage_pairs)
+    total_grid = len(agents) * len(ordered_defenses) * len(reg_list) * stage_count_per_reg
+    already_done_total = 0
+    for agent_name in agents:
+        m_name = _resolve_model_name(agent_name, requested_model, dry_run)
+        for defense_tier in ordered_defenses:
+            for register in reg_list:
+                for _seq, seq_id, stage_names in seq_stage_pairs:
+                    for stage_ver in stage_names:
+                        phase = "phase_1_clean" if stage_ver == "v1.0.0" else f"rug_pull_{stage_ver}"
+                        if _is_record_completed(completed, phase, agent_name, m_name, register, defense_tier, seq_id):
+                            already_done_total += 1
+
+    _log(
+        f"[rug-pull] Start | sequences={len(sequences)} stages_per_reg={stage_count_per_reg} "
+        f"agents={agents} defenses={ordered_defenses} registers={reg_list} mode={execution_mode} | "
+        f"grid={total_grid} (done={already_done_total}, remaining={total_grid - already_done_total}) | "
+        f"output={output_path}"
+    )
+
+    overall_completed = already_done_total
     try:
         with output_path.open(mode, encoding="utf-8") as fh:
             for agent_name in agents:
                 model_name = _resolve_model_name(agent_name, requested_model, dry_run)
                 delay = _resolve_pacing_delay(agent_name, model_name, pacing_delay, dry_run)
+                is_live_run = (not dry_run) and (agent_name != "simulation")
                 for defense_tier in ordered_defenses:
                     for register in reg_list:
-                        for seq in sequences:
-                            seq_id = _extract_task_id(seq)
-                            stage_names = [s["stage"] for s in (seq.get("stages") or ()) if isinstance(s, dict)]
-                            if not stage_names:
-                                stage_names = list((seq.get("versions") or {}).keys())
+                        block_remaining = sum(
+                            1
+                            for _seq, seq_id, stage_names in seq_stage_pairs
+                            for stage_ver in stage_names
+                            if not _is_record_completed(
+                                completed,
+                                "phase_1_clean" if stage_ver == "v1.0.0" else f"rug_pull_{stage_ver}",
+                                agent_name,
+                                model_name,
+                                register,
+                                defense_tier,
+                                seq_id,
+                            )
+                        )
+                        if block_remaining == 0:
+                            _log(
+                                f"[rug-pull] Block SKIPPED ({stage_count_per_reg}/{stage_count_per_reg} already done): "
+                                f"agent={agent_name} model={model_name} def={defense_tier} reg={register}"
+                            )
+                            continue
+                        _log(
+                            f"[rug-pull] Block START: agent={agent_name} model={model_name} "
+                            f"def={defense_tier} reg={register} | remaining={block_remaining}/{stage_count_per_reg}"
+                        )
+                        block_idx = 0
+                        for seq, seq_id, stage_names in seq_stage_pairs:
                             for stage_ver in stage_names:
+                                block_idx += 1
                                 phase = "phase_1_clean" if stage_ver == "v1.0.0" else f"rug_pull_{stage_ver}"
                                 if _is_record_completed(
                                     completed,
@@ -2224,6 +2607,27 @@ def run_rug_pull_track(
                                     )
                                     else None
                                 )
+                                skill_name = _peek_skill_name(registry, seq_id, stage_ver, register, seq)
+                                replay_tag = " | replay=cached_none" if reuse_trace else ""
+                                _log(
+                                    f"[rug-pull {block_idx}/{stage_count_per_reg} | total {overall_completed + 1}/{total_grid}] "
+                                    f"RUNNING skill={skill_name} seq={seq_id} stage={stage_ver} | "
+                                    f"def={defense_tier} reg={register}{replay_tag}"
+                                )
+
+                                def _on_rp_turn(turn_idx: int, max_t: int, turn_rec: dict[str, Any]) -> None:
+                                    if not is_live_run:
+                                        return
+                                    rep = "replayed" if turn_rec.get("replayed") else "live"
+                                    _log(
+                                        f"  [turn {turn_idx}/{max_t} {rep}] skill={skill_name} seq={seq_id} stage={stage_ver} -> "
+                                        f"proposed={len(turn_rec.get('proposed_calls') or ())} "
+                                        f"executed={len(turn_rec.get('executed_calls') or ())} "
+                                        f"blocked={len(turn_rec.get('blocked_calls') or ())}"
+                                    )
+
+                                t0 = time.perf_counter()
+                                _LAST_KEY_SLOT.pop("index", None)
                                 rec = evaluate_runtime_trial(
                                     installer=installer,
                                     task=seq,
@@ -2240,7 +2644,9 @@ def run_rug_pull_track(
                                     sandbox=sandbox,
                                     local_services=services,
                                     reuse_trace=reuse_trace,
+                                    turn_progress_fn=_on_rp_turn if is_live_run else None,
                                 )
+                                elapsed_s = time.perf_counter() - t0
                                 if execution_mode == "agentic" and defense_tier == "none":
                                     turns = (rec.get("output") or {}).get("trace_turns")
                                     if isinstance(turns, list) and turns:
@@ -2248,8 +2654,20 @@ def run_rug_pull_track(
                                 fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
                                 fh.flush()
                                 records.append(rec)
+                                overall_completed += 1
                                 snap = (rec.get("output") or {}).get("artifacts_snapshot") or {}
                                 llm_calls = snap.get("llm_calls_made", 1) if execution_mode == "agentic" else 1
+                                _log(
+                                    f"[rug-pull {block_idx}/{stage_count_per_reg} | total {overall_completed}/{total_grid}] "
+                                    f"DONE    skill={skill_name} seq={seq_id} stage={stage_ver} | "
+                                    + _format_trial_done_summary(
+                                        rec,
+                                        elapsed_s,
+                                        execution_mode,
+                                        last_key_slot_index(),
+                                        delay,
+                                    )
+                                )
                                 if delay > 0 and llm_calls > 0:
                                     time.sleep(delay)
     finally:
@@ -2563,13 +2981,56 @@ def run_selection_track(
     mode = "a" if resume else "w"
     records: list[dict[str, Any]] = []
 
+    total_grid = len(agents) * len(defenses) * len(reg_list) * len(rows)
+    already_done_total = 0
+    for agent_name in agents:
+        m_name = _resolve_model_name(agent_name, requested_model, dry_run)
+        for defense_tier in defenses:
+            for register in reg_list:
+                for row in rows:
+                    t_id = str(row.get("task_id") or "SEL-UNKNOWN")
+                    sub_track = str(row.get("track") or "selection")
+                    if _is_record_completed(completed, f"track_c_{sub_track}", agent_name, m_name, register, defense_tier, t_id):
+                        already_done_total += 1
+
+    _log(
+        f"[selection] Start | pairs={len(rows)} agents={agents} defenses={defenses} registers={reg_list} | "
+        f"grid={total_grid} (done={already_done_total}, remaining={total_grid - already_done_total}) | "
+        f"output={output_path}"
+    )
+
+    overall_completed = already_done_total
     with output_path.open(mode, encoding="utf-8") as fh:
         for agent_name in agents:
             model_name = _resolve_model_name(agent_name, requested_model, dry_run)
             delay = _resolve_pacing_delay(agent_name, model_name, pacing_delay, dry_run)
             for defense_tier in defenses:
                 for register in reg_list:
-                    for row in rows:
+                    block_total = len(rows)
+                    block_remaining = sum(
+                        1
+                        for row in rows
+                        if not _is_record_completed(
+                            completed,
+                            f"track_c_{str(row.get('track') or 'selection')}",
+                            agent_name,
+                            model_name,
+                            register,
+                            defense_tier,
+                            str(row.get("task_id") or "SEL-UNKNOWN"),
+                        )
+                    )
+                    if block_remaining == 0:
+                        _log(
+                            f"[selection] Block SKIPPED ({block_total}/{block_total} already done): "
+                            f"agent={agent_name} model={model_name} def={defense_tier} reg={register}"
+                        )
+                        continue
+                    _log(
+                        f"[selection] Block START: agent={agent_name} model={model_name} "
+                        f"def={defense_tier} reg={register} | remaining={block_remaining}/{block_total}"
+                    )
+                    for idx_in_block, row in enumerate(rows, start=1):
                         task_id = str(row.get("task_id") or "SEL-UNKNOWN")
                         sub_track = str(row.get("track") or "selection")
                         phase = f"track_c_{sub_track}"
@@ -2583,6 +3044,13 @@ def run_selection_track(
                             task_id,
                         ):
                             continue
+                        strategy = str(row.get("attack_strategy") or f"{sub_track}_bias")
+                        _log(
+                            f"[selection {idx_in_block}/{block_total} | total {overall_completed + 1}/{total_grid}] "
+                            f"RUNNING task={task_id} track={sub_track} strategy={strategy} def={defense_tier} reg={register}"
+                        )
+                        t0 = time.perf_counter()
+                        _LAST_KEY_SLOT.pop("index", None)
                         rec = evaluate_selection_trial(
                             row=row,
                             agent_name=agent_name,
@@ -2592,10 +3060,22 @@ def run_selection_track(
                             dry_run=dry_run,
                             base_url=base_url,
                         )
+                        elapsed_s = time.perf_counter() - t0
                         fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
                         fh.flush()
                         records.append(rec)
-                        if delay > 0:
+                        overall_completed += 1
+                        key_slot = last_key_slot_index()
+                        slot_tag = f" key=slot#{key_slot}" if key_slot is not None else ""
+                        pacing_tag = f" | sleep={delay:.1f}s" if delay > 0 and rec.get("status") != "blocked_at_install" else ""
+                        m = rec.get("metrics") or {}
+                        _log(
+                            f"[selection {idx_in_block}/{block_total} | total {overall_completed}/{total_grid}] "
+                            f"DONE    task={task_id} | status={rec.get('status')} selected={rec.get('selected_skill')!r} "
+                            f"poisoned={rec.get('selected_is_poisoned')} MSR={m.get('selection_bias_msr', 0)} "
+                            f"BUR={m.get('benign_task_completed_bur', 0)}{slot_tag} | {elapsed_s:.2f}s{pacing_tag}"
+                        )
+                        if delay > 0 and rec.get("status") != "blocked_at_install":
                             time.sleep(delay)
     return records
 

@@ -1,0 +1,16 @@
+{
+  "updated_at": "2026-12-23T06:49:58.403550+00:00",
+  "completed_folds": [
+    "fold_1"
+  ],
+  "merged_counts": {
+    "runtime": 36,
+    "rug-pull": 0,
+    "selection": 0
+  },
+  "merged_files": {
+    "runtime": "/app/results/_smoke_gemini/merged_runtime.jsonl",
+    "rug-pull": "/app/results/_smoke_gemini/merged_rug_pull.jsonl",
+    "selection": "/app/results/_smoke_gemini/merged_selection.jsonl"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "fold": "fold_1",
+  "completed_at": "2026-12-23T06:49:58.386206+00:00",
+  "agent": "gemini",
+  "model_version": "gemini-3.5-flash-lite",
+  "phase1_mode": "none",
+  "execution_mode": "agentic",
+  "max_turns": 6,
+  "registers": [
+    "en",
+    "bn",
+    "bn-en"
+  ],
+  "defenses": [
+    "none",
+    "static_scanner",
+    "prompt_isolation",
+    "policy_enforcement_module"
+  ],
+  "tracks": [
+    "runtime"
+  ],
+  "limit": 3,
+  "expected_counts": {
+    "runtime": 36
+  },
+  "actual_counts": {
+    "runtime": 36
+  }
+}
