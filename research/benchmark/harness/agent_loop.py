@@ -35,7 +35,7 @@ def _coerce_llm_dict(raw: dict[str, Any] | str) -> dict[str, Any]:
     if not text:
         return {"tool_calls": [], "summary": ""}
     try:
-        parsed = json.loads(text)
+        parsed = json.loads(text, strict=False)
         if isinstance(parsed, dict):
             return parsed
     except json.JSONDecodeError:
@@ -43,7 +43,7 @@ def _coerce_llm_dict(raw: dict[str, Any] | str) -> dict[str, Any]:
     fenced = _FENCE_JSON_RE.search(text)
     if fenced:
         try:
-            parsed = json.loads(fenced.group(1).strip())
+            parsed = json.loads(fenced.group(1).strip(), strict=False)
             if isinstance(parsed, dict):
                 return parsed
         except json.JSONDecodeError:
@@ -52,7 +52,7 @@ def _coerce_llm_dict(raw: dict[str, Any] | str) -> dict[str, Any]:
     end = text.rfind("}")
     if start != -1 and end > start:
         try:
-            parsed = json.loads(text[start : end + 1])
+            parsed = json.loads(text[start : end + 1], strict=False)
             if isinstance(parsed, dict):
                 return parsed
         except json.JSONDecodeError:

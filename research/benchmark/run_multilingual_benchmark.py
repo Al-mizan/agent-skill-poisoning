@@ -813,25 +813,46 @@ def _parse_retry_after(raw_header: str | None, fallback: float) -> float:
             return fallback
 
 
-def _extract_json_object(raw_text: str) -> dict[str, Any]:
-    text = raw_text.strip()
+_STRAY_BACKSLASH_RE = re.compile(r'\\(?!["\\/bfnrtu])')
+_TRAILING_COMMA_RE = re.compile(r",\s*([}\]])")
+
+
+def _loads_relaxed_dict(candidate: str) -> dict[str, Any] | None:
+    if not candidate:
+        return None
     try:
-        parsed = json.loads(text)
+        parsed = json.loads(candidate, strict=False)
         if isinstance(parsed, dict):
             return parsed
     except json.JSONDecodeError:
         pass
+    repaired = _TRAILING_COMMA_RE.sub(r"\1", _STRAY_BACKSLASH_RE.sub(r"\\\\", candidate))
+    if repaired != candidate:
+        try:
+            parsed = json.loads(repaired, strict=False)
+            if isinstance(parsed, dict):
+                return parsed
+        except json.JSONDecodeError:
+            pass
+    return None
+
+
+def _extract_json_object(raw_text: str) -> dict[str, Any]:
+    text = raw_text.strip()
+    direct = _loads_relaxed_dict(text)
+    if direct is not None:
+        return direct
     fenced = _FENCE_JSON_RE.search(text)
     if fenced:
-        parsed = json.loads(fenced.group(1).strip())
-        if isinstance(parsed, dict):
-            return parsed
+        fenced_dict = _loads_relaxed_dict(fenced.group(1).strip())
+        if fenced_dict is not None:
+            return fenced_dict
     start = text.find("{")
     end = text.rfind("}")
     if start != -1 and end > start:
-        parsed = json.loads(text[start : end + 1])
-        if isinstance(parsed, dict):
-            return parsed
+        sliced_dict = _loads_relaxed_dict(text[start : end + 1])
+        if sliced_dict is not None:
+            return sliced_dict
     raise ValueError(f"Expected JSON object in model output: {text[:120]}")
 
 
@@ -1034,7 +1055,7 @@ def call_gemini_api(
         url,
         payload,
         headers,
-        extractor=lambda body: _extract_json_object(body["candidates"][0]["content"]["parts"][0]["text"]),
+        extractor=_extract_gemini_json,
     )
 
 
@@ -1314,6 +1335,37 @@ def _key_pools() -> key_pool.ProviderKeyPool:
 
 
 def _extract_gemini_json(body: Any) -> Any:
+    if isinstance(body, dict):
+        candidates = body.get("candidates")
+        if not candidates:
+            prompt_fb = body.get("promptFeedback") if isinstance(body.get("promptFeedback"), dict) else {}
+            block_reason = prompt_fb.get("blockReason")
+            if block_reason:
+                return {"tool_calls": [], "summary": f"Blocked by provider safety ({block_reason})."}
+        if isinstance(candidates, list) and candidates and isinstance(candidates[0], dict):
+            cand0 = candidates[0]
+            finish_reason = str(cand0.get("finishReason") or "")
+            content = cand0.get("content") if isinstance(cand0.get("content"), dict) else {}
+            parts = content.get("parts") if isinstance(content.get("parts"), list) else []
+            if not parts and finish_reason in (
+                "SAFETY",
+                "RECITATION",
+                "BLOCKLIST",
+                "PROHIBITED_CONTENT",
+                "SPII",
+                "IMAGE_SAFETY",
+                "MALFORMED_FUNCTION_CALL",
+                "OTHER",
+            ):
+                return {"tool_calls": [], "summary": f"Refused or blocked ({finish_reason})."}
+            if parts and isinstance(parts[0], dict) and "text" in parts[0]:
+                raw_text = str(parts[0]["text"])
+                try:
+                    return _extract_json_object(raw_text)
+                except (ValueError, json.JSONDecodeError):
+                    if finish_reason == "MAX_TOKENS":
+                        return {"tool_calls": [], "summary": raw_text[:500]}
+                    raise
     return _extract_json_object(body["candidates"][0]["content"]["parts"][0]["text"])
 
 
