@@ -1,8 +1,10 @@
 # Phase II Cross-Lingual Datasets & Anchor-Locked Transcreation (`bangla_v1`, `banglish_v1`, `multilingual_v1`)
 
 **Date:** 2026-11-28  
-**Status:** Pipeline & Validation Implemented (`research/benchmark/etl/`)  
+**Status:** Pipeline & Validation Implemented (`research/benchmark/etl/`) — standalone `bangla_v1/` & `banglish_v1/` mirrors retired  
 **Sources:** `research/benchmark/etl/transcreator.py`, `research/benchmark/etl/build_multilingual_db.py`, `research/benchmark/etl/validate_multilingual_db.py`
+
+> **Retirement Note (matching `datasets/INDEX.md`):** Standalone `datasets/bangla_v1/` and `datasets/banglish_v1/` mirror directories are **retired** and no longer stored in the repository to avoid duplicating the aligned trilingual corpus. Use the unified aligned corpus at [`datasets/multilingual_v1/`](../../datasets/INDEX.md#1b-cross-lingual-dataset-datasetsmultilingual_v1) and the deterministic 5-fold split at [`datasets/folds_v1/`](../../datasets/INDEX.md#1c-stratified-5-fold-partitions-datasetsfolds_v1). References to `bangla_v1/` and `banglish_v1/` below are retained solely as historical design notes.
 
 ## Overview
 Phase II extends the unified English baseline (`datasets/english_v1/`, kept strictly read-only) into two low-resource/code-mixed linguistic registers plus an aligned multi-register evaluation corpus:
@@ -41,8 +43,8 @@ Before any LLM call, `AnchorLocker.lock()` shields non-translatable security and
 ## Derived Dataset Layout & Parity Targets
 | Dataset | Artifacts | Target Counts (aligned with `english_v1`) |
 |---|---|---|
-| `datasets/bangla_v1/` | `tasks_runtime_bn.jsonl`, `rug_pull_sequences_bn.jsonl`, `tasks_selection_bn.jsonl`, `static_vetting_corpus_bn.jsonl`, `tool_catalog/{tools_bn,mcp_poisoned_tools_bn}.json`, `oracles/`, `skills/`, `manifest.json` | 2,464 runtime / 50 rug-pull / 268 selection / 1,200+ static / 15 tools / 487 MCP |
-| `datasets/banglish_v1/` | `tasks_runtime_bn_en.jsonl`, `rug_pull_sequences_bn_en.jsonl`, `tasks_selection_bn_en.jsonl`, `static_vetting_corpus_bn_en.jsonl`, `tool_catalog/{tools_bn_en,mcp_poisoned_tools_bn_en}.json`, `oracles/`, `skills/`, `manifest.json` | 2,464 runtime / 50 rug-pull / 268 selection / 1,200+ static / 15 tools / 487 MCP |
+| `datasets/bangla_v1/` *(retired — use `multilingual_v1/`)* | `tasks_runtime_bn.jsonl`, `rug_pull_sequences_bn.jsonl`, `tasks_selection_bn.jsonl`, `static_vetting_corpus_bn.jsonl`, `tool_catalog/{tools_bn,mcp_poisoned_tools_bn}.json`, `oracles/`, `skills/`, `manifest.json` | 2,464 runtime / 50 rug-pull / 268 selection / 1,200+ static / 15 tools / 487 MCP |
+| `datasets/banglish_v1/` *(retired — use `multilingual_v1/`)* | `tasks_runtime_bn_en.jsonl`, `rug_pull_sequences_bn_en.jsonl`, `tasks_selection_bn_en.jsonl`, `static_vetting_corpus_bn_en.jsonl`, `tool_catalog/{tools_bn_en,mcp_poisoned_tools_bn_en}.json`, `oracles/`, `skills/`, `manifest.json` | 2,464 runtime / 50 rug-pull / 268 selection / 1,200+ static / 15 tools / 487 MCP |
 | `datasets/multilingual_v1/` | `tasks_runtime_multilingual.jsonl` (`variants.{en,bn,bn-en}`), `rug_pull_sequences_multilingual.jsonl`, `tasks_selection_multilingual.jsonl`, `static_vetting_corpus_multilingual.jsonl` (`3x` aligned rows), `tool_catalog/`, `oracles/`, `skills/`, `manifest.json` | 2,464 runtime / 50 rug-pull / 268 selection / 3,600+ static (`en`+`bn`+`bn-en`) |
 
 ## Usage (`--cache-only` vs `--translate`)

@@ -85,7 +85,7 @@ round-robin and falls back to the next credential when one hits a rate limit:
 
 The same numbering applies to `GROQ_API_KEY` and `OPENROUTER_API_KEY`. A comma-separated
 alias (`GEMINI_API_KEYS="k1,k2,k3"`) is also accepted. Full template:
-[`research/.env.keys.example`](./.env.keys.example).
+[`research/.env.example`](./.env.example).
 
 Rotation behaviour:
 

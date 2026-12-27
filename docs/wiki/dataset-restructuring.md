@@ -4,6 +4,8 @@
 **Status:** Active Baseline (Phase I — English Only)  
 **Sources:** `research/benchmark/etl/build_english_db.py`, `datasets/INDEX.md`, `datasets/english_v1/manifest.json`
 
+> **Retirement Note (matching `datasets/INDEX.md`):** Standalone `datasets/bangla_v1/` and `datasets/banglish_v1/` mirrors referenced below as future Phase II directories have been **retired** to avoid duplicating the aligned trilingual corpus. All cross-lingual and stratified evaluation data now live in [`datasets/multilingual_v1/`](../../datasets/INDEX.md#1b-cross-lingual-dataset-datasetsmultilingual_v1) and [`datasets/folds_v1/`](../../datasets/INDEX.md#1c-stratified-5-fold-partitions-datasetsfolds_v1).
+
 ## Overview
 On 2026-11-27, the 14 raw upstream repositories under `datasets/` were relocated intact into `datasets/raw/` and compiled via a pure-Python stdlib ETL pipeline (`research/benchmark/etl/`) into a unified, sanitized, English-only database at `datasets/english_v1/`, leaving `datasets/bangla_v1/` and `datasets/banglish_v1/` ready for Phase II drop-in extension.
 

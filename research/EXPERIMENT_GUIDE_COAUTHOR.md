@@ -29,7 +29,6 @@ All live and offline experiments **must** run inside the Docker container (`rese
 git clone https://github.com/Al-mizan/agent-skill-poisoning.git
 cd agent-skill-poisoning
 ```
-*(If cloning from the older URL `https://github.com/Al-mizan/research-jailbreaking.git`, GitHub redirects automatically.)*
 
 ---
 
